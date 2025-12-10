@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+
+    "typeRoots": [
+      "./node_modules/@types",
+      "./lib/dto/custom-defination"
+    ]
+  },
+
+  "include": [
+    "src/**/*.ts",
+    "lib/dto/custom-defination/**/*.d.ts"
+  ],
+
+  "exclude": ["node_modules", "dist"]
+}

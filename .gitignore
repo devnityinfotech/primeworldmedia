@@ -1,0 +1,41 @@
+# Dependency directories
+node_modules/
+venv/
+.env/
+dist/
+build/
+*.egg-info/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.pyc
+*.class
+*.o
+*.so
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# IDE files
+/.idea/
+/.vscode/
+/*.sublime-workspace
+/*.sublime-project
+
+# Environment files
+.env
+.env.*
+
+# Coverage and test results
+.coverage
+coverage/
+*.lcov
+
+# Miscellaneous
+*.bak
+*.swp
+*.tmp

@@ -7,11 +7,14 @@ services:
     branch: main
 
     buildCommand: npm install && npm run build
+
     startCommand: npm run start
 
     envVars:
+      envVars:
       - key: NODE_ENV
-        value: production
+        value: development
+
 
       - key: PORT
         value: 10000

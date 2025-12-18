@@ -51,6 +51,10 @@ class AuthDao {
       { new: true }
     );
   }
+
+  async findUserById(id: TypesObjectId | string) {
+    return User.findOne({ _id: id, status: { $ne: "Archived" } });
+  }
 }
 
 export default new AuthDao();

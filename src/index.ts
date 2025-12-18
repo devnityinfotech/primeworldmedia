@@ -3,17 +3,35 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import { Response } from "express";
 import routers from "./routes";
+import path from "path";
+import fs from "fs";
+import cors from "cors";
+
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI!;
 
 const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
 app.use(express.json());
 
-app.get("/", (res: Response) => {
-  res.send("server is runn  ");
+["uploads", "uploads/images", "uploads/files"].forEach((dir) => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 });
+
+app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
 app.use("/api", routers);
 

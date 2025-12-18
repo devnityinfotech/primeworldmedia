@@ -24,4 +24,10 @@ router.post(
   AuthService.changePassword as RequestHandler
 );
 
+router.put(
+  "/deleteAccount",
+  verifyToken(),
+  AuthService.deleteAccount as RequestHandler
+);
+
 export { router };

@@ -5,12 +5,13 @@ import bcrypt from "bcrypt";
 import AuthDao from "../../dao/AuthDao";
 
 import jwt, { JwtPayload } from "jsonwebtoken";
-// import user from "../../../lib/dto/custom-defination/express";
+import user from "../../../lib/dto/custom-defination/express";
+import { Status } from "../../../lib/enums";
 
 class AuthService {
   async RegisterUser(req: Request, res: Response) {
     try {
-      const { name, email, phoneNo, password, conformPassword } = req.body;
+      const { name, email, password} = req.body;
 
       const user = await AuthDao.findUserBy(email);
 
@@ -19,24 +20,20 @@ class AuthService {
           .status(409)
           .json({ success: false, message: "Email Already exist" });
 
-      if (password != conformPassword)
-        return res
-          .status(404)
-          .json({ success: false, message: "Password Didn't Mateched" });
 
       const hashedPassword = await bcrypt.hash(password, 8);
 
       const registeredUser = AuthDao.createuser({
         name,
         emailId: email,
-        phoneNo,
         password: hashedPassword,
       });
-
+      console.log("1");
       if (!registeredUser)
         return res
           .status(401)
           .json({ sucess: false, message: "Something Went Wrong" });
+      console.log("0");
 
       return res
         .status(200)
@@ -214,7 +211,7 @@ class AuthService {
     try {
       const id = req.user;
       const { password, conformPassword } = req.body;
-      
+
       if (!id)
         return res
           .status(401)
@@ -245,6 +242,40 @@ class AuthService {
         message: "Password has been successfully updated.",
       });
     } catch (err) {
+      return res.status(500).json({
+        success: false,
+        message: "An unexpected server error occurred. Please try again later.",
+        errorCode: "UNHANDLED_EXCEPTION",
+      });
+    }
+  }
+
+  async deleteAccount(req: Request, res: Response) {
+    try {
+      const user = req.user;
+
+      const userAccount = await AuthDao.findUserById(user);
+
+      if (!userAccount)
+        return res
+          .status(404)
+          .json({ success: false, message: "user not found" });
+
+      const deleteAccount = await AuthDao.updateUser(user, {
+        status: Status.ARCHIVED,
+      });
+
+      if (!deleteAccount)
+        return res.status(500).json({
+          success: false,
+          message: "Failed to delete account. Please try again later.",
+        });
+
+      return res.status(200).json({
+        success: true,
+        message: "Account deleted successfully.",
+      });
+    } catch (error) {
       return res.status(500).json({
         success: false,
         message: "An unexpected server error occurred. Please try again later.",

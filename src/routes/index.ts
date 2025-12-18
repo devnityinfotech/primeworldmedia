@@ -5,24 +5,25 @@ import { Router, Request, Response } from "express";
 const routers = Router();
 
 async function loadRoutes() {
-  const routes = fs.readdirSync(__dirname);
+  const routesDir = __dirname; // this will be dist/routes at runtime
+  const routes = fs.readdirSync(routesDir);
 
   for (const route of routes) {
-    const routePath = path.join(__dirname, route);
+    const fullPath = path.join(routesDir, route);
 
-    if (fs.lstatSync(routePath).isDirectory()) {
-      const modulePath = `./${route}/index.js`; // IMPORTANT
+    if (fs.statSync(fullPath).isDirectory()) {
+      const modulePath = `./${route}/index.js`; // 👈 MUST exist
       const routeModule = await import(modulePath);
+
       routers.use(`/${route}`, routeModule.default);
     }
   }
 }
 
-// 🔥 call async loader
 loadRoutes();
 
 routers.get("/health-check", (req: Request, res: Response) => {
-  return res.status(200).json({ success: true, message: "router health: OK" });
+  res.status(200).json({ success: true, message: "router health: OK" });
 });
 
 export default routers;

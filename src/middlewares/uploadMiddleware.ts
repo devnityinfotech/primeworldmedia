@@ -10,7 +10,11 @@ const ensureDir = (dir: string) => {
 };
 
 const storage = multer.diskStorage({
-  destination: (req: Request, file, cb) => {
+  destination: (
+    req: Request,
+    file: Express.Multer.File,
+    cb: (error: Error | null, destination: string) => void
+  ) => {
     let uploadPath = "uploads/files";
 
     if (file.mimetype.startsWith("image/")) {
@@ -23,7 +27,11 @@ const storage = multer.diskStorage({
     cb(null, uploadPath);
   },
 
-  filename: (req: Request, file, cb) => {
+  filename: (
+    req: Request,
+    file: Express.Multer.File,
+    cb: (error: Error | null, filename: string) => void
+  ) => {
     const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1e9);
     cb(
       null,
@@ -32,7 +40,11 @@ const storage = multer.diskStorage({
   },
 });
 
-const fileFilter: multer.Options["fileFilter"] = (req, file, cb) => {
+const fileFilter = (
+  req: Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback
+) => {
   if (
     file.mimetype.startsWith("image/") ||
     file.mimetype === "application/pdf"
@@ -47,7 +59,7 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 50 * 1024 * 1024,
+    fileSize: 50 * 1024 * 1024, // 50MB
   },
 });
 

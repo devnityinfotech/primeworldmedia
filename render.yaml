@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: theglobalmagazine-backend
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      - key: PORT
+        value: 10000
+
+      - key: JWT_SECRET
+        value: mongodb+srv://devnity:Milkhi10282004@theglobalmagazine.t38uov5.mongodb.net/theglobalmagazines
+
+      - key: MONGO_URI
+        value: mongodb+srv://username:password@cluster0.mongodb.net/theglobalmagazine

@@ -1,7 +1,6 @@
 import { model, Schema } from "mongoose";
 import { IUserDoc, IUserModel } from "../schemas";
 import { Role, Status } from "../enums";
-import { number } from "joi";
 
 const UserSchema = new Schema<IUserDoc>(
   {
@@ -15,21 +14,12 @@ const UserSchema = new Schema<IUserDoc>(
       trim: true,
       required: true,
     },
-    phoneNo: {
-      type: String,
-      trim: true,
-      required: true,
-    },
     password: {
       type: String,
       trim: true,
       required: true,
     },
-    // conformPassword: {
-    //   type: String,
-    //   trim: true,
-    //   required: true,
-    // },
+
     role: {
       type: String,
       enum: Object.values(Role),

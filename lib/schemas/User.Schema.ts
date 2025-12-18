@@ -5,7 +5,6 @@ export interface IUser {
   id: TypesObjectId;
   name: string;
   emailId: string;
-  phoneNo: string;
   password: string;
   status: string;
   role: string;

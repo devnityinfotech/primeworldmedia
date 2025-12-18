@@ -1,4 +1,4 @@
-import multer from "multer";
+import multer, { FileFilterCallback } from "multer";
 import path from "path";
 import fs from "fs";
 import { Request } from "express";
@@ -12,7 +12,7 @@ const ensureDir = (dir: string) => {
 const storage = multer.diskStorage({
   destination: (
     req: Request,
-    file: Express.Multer.File,
+    file: any,
     cb: (error: Error | null, destination: string) => void
   ) => {
     let uploadPath = "uploads/files";
@@ -29,7 +29,7 @@ const storage = multer.diskStorage({
 
   filename: (
     req: Request,
-    file: Express.Multer.File,
+    file: any,
     cb: (error: Error | null, filename: string) => void
   ) => {
     const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -42,8 +42,8 @@ const storage = multer.diskStorage({
 
 const fileFilter = (
   req: Request,
-  file: Express.Multer.File,
-  cb: multer.FileFilterCallback
+  file: any,
+  cb: FileFilterCallback
 ) => {
   if (
     file.mimetype.startsWith("image/") ||
@@ -59,7 +59,7 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 50 * 1024 * 1024, // 50MB
+    fileSize: 50 * 1024 * 1024,
   },
 });
 

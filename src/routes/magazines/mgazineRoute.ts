@@ -5,9 +5,9 @@ import { uploadMagazineFiles } from "../../middlewares/uploadMiddleware";
 import { validate } from "../../utils/validations";
 import { uploadMagazine } from "./magazineValidation";
 
-const router = Router();
+const magazineRoutes = Router();
 
-router.post(
+magazineRoutes.post(
   "/upload-magazine",
   verifyToken(),
   validate(uploadMagazine),
@@ -15,24 +15,24 @@ router.post(
   magazineService.createMagazine as RequestHandler
 );
 
-router.get("/getAllMagazine", magazineService.getMagazine as RequestHandler);
+magazineRoutes.get("/getAllMagazine", magazineService.getMagazine as RequestHandler);
 
-router.get(
+magazineRoutes.get(
   "/getUserMagazine",
   verifyToken(),
   magazineService.getYourMagazine as RequestHandler
 );
 
-router.get(
+magazineRoutes.get(
   "/getMagazineById/:id",
   verifyToken(),
   magazineService.getMagazineById as RequestHandler
 );
 
-router.put(
+magazineRoutes.put(
   "/updateMagazine/:id",
   verifyToken(),
   magazineService.updateMagazine as RequestHandler
 );
 
-export { router };
+export { magazineRoutes };

@@ -1,1 +1,1 @@
-export { router } from "./mgazineRoute";
+

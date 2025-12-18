@@ -4,30 +4,36 @@ import { validate } from "../../utils/validations";
 import { createUserValidation } from "./AuthValidations";
 import { verifyToken } from "../../utils/auth";
 
-const router = Router();
+const authRoutes = Router();
 
-router.post(
+authRoutes.post(
   "/register",
   validate(createUserValidation),
   AuthService.RegisterUser as RequestHandler
 );
 
-router.post("/forgotpassword", AuthService.forgotPassword as RequestHandler);
+authRoutes.post(
+  "/forgotpassword",
+  AuthService.forgotPassword as RequestHandler
+);
 
-router.post("/updatePassword/:token", AuthService.verifyUser as RequestHandler);
+authRoutes.post(
+  "/updatePassword/:token",
+  AuthService.verifyUser as RequestHandler
+);
 
-router.post("/login", AuthService.loginUser as RequestHandler);
+authRoutes.post("/login", AuthService.loginUser as RequestHandler);
 
-router.post(
+authRoutes.post(
   "/changePassword",
   verifyToken(),
   AuthService.changePassword as RequestHandler
 );
 
-router.put(
+authRoutes.put(
   "/deleteAccount",
   verifyToken(),
   AuthService.deleteAccount as RequestHandler
 );
 
-export { router };
+export { authRoutes };

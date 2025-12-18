@@ -5,7 +5,6 @@ import bcrypt from "bcrypt";
 import AuthDao from "../../dao/AuthDao";
 
 import jwt, { JwtPayload } from "jsonwebtoken";
-import user from "../../../lib/dto/custom-defination/express";
 import { Status } from "../../../lib/enums";
 
 class AuthService {

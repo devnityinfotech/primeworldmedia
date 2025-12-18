@@ -1,6 +1,13 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
-
+import { IUserDoc } from "../../lib/schemas";
+declare global {
+  namespace Express {
+    interface Request {
+      user: IUserDoc | JwtPayload | string | any;
+    }
+  }
+}
 export const verifyToken = (permission?: string) =>
   (async (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.header("Authorization");

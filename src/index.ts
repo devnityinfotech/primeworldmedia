@@ -1,7 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import { Response } from "express";
 import routers from "./routes";
 import path from "path";
 import fs from "fs";

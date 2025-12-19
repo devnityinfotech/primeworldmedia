@@ -6,21 +6,21 @@ services:
     region: singapore
     branch: main
 
-    buildCommand: npm install && npm run build
+    # Build TypeScript → dist/
+    buildCommand: npm install --include=dev && npm run build
 
+    # Run compiled JS (NOT nodemon, NOT ts-node)
     startCommand: npm run start
 
     envVars:
-      envVars:
       - key: NODE_ENV
-        value: development
-
+        value: production
 
       - key: PORT
         value: 10000
 
       - key: JWT_SECRET
-        value: mongodb+srv://devnity:Milkhi10282004@theglobalmagazine.t38uov5.mongodb.net/theglobalmagazines
+        value: your_jwt_secret_here
 
       - key: MONGO_URI
         value: mongodb+srv://username:password@cluster0.mongodb.net/theglobalmagazine

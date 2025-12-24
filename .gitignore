@@ -34,7 +34,7 @@ Thumbs.db
 .coverage
 coverage/
 *.lcov
-uploads
+
 # Miscellaneous
 *.bak
 *.swp

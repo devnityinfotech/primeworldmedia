@@ -12,7 +12,7 @@ export const verifyToken = (permission?: string) =>
   (async (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.header("Authorization");
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader || !authHeader.startsWith("Bearer")) {
       return res.status(401).json({ error: "Access denied" });
     }
 

@@ -25,6 +25,11 @@ class MagazinesDao {
       { new: true }
     );
   }
+  
+
+  async getMyMagazineById(id: TypesObjectId | string) {
+    return Magazines.findOne({ _id: id, status: { $ne: "archived" } });
+  }
 
   
 }

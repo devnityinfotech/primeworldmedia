@@ -15,7 +15,21 @@ magazineRoutes.post(
   magazineService.createMagazine as RequestHandler
 );
 
-magazineRoutes.get("/getAllMagazine", magazineService.getMagazine as RequestHandler);
+magazineRoutes.put(
+  "/deleteMagazine/:id",
+  verifyToken(),
+  magazineService.deleteMagazine as RequestHandler
+);
+
+magazineRoutes.get(
+  "/My-Magazine",
+  verifyToken(),
+  magazineService.MyMagazine as RequestHandler
+);
+magazineRoutes.get(
+  "/getAllMagazine",
+  magazineService.getMagazine as RequestHandler
+);
 
 magazineRoutes.get(
   "/getUserMagazine",
@@ -24,14 +38,21 @@ magazineRoutes.get(
 );
 
 magazineRoutes.get(
-  "/getMagazineById/:id",
+  "/getYourMagazineById/:id",
   verifyToken(),
   magazineService.getMagazineById as RequestHandler
+);
+
+magazineRoutes.get(
+  "/getMagazineById/:id",
+  magazineService.findMagazineById as RequestHandler
 );
 
 magazineRoutes.put(
   "/updateMagazine/:id",
   verifyToken(),
+  validate(uploadMagazine),
+  uploadMagazineFiles,
   magazineService.updateMagazine as RequestHandler
 );
 

@@ -10,7 +10,7 @@ import { Status } from "../../../lib/enums";
 class AuthService {
   async RegisterUser(req: Request, res: Response) {
     try {
-      const { name, email, password} = req.body;
+      const { name, email, password } = req.body;
 
       const user = await AuthDao.findUserBy(email);
 
@@ -18,7 +18,6 @@ class AuthService {
         return res
           .status(409)
           .json({ success: false, message: "Email Already exist" });
-
 
       const hashedPassword = await bcrypt.hash(password, 8);
 
@@ -102,12 +101,14 @@ class AuthService {
 
       return res.status(200).json({
         success: true,
-        message: "Login successful.",
+        message: "Login successful",
         token,
-        user: {
-          id: user._id,
-          email: user.emailId,
-        },
+        _id: user._id,
+        emailId: user.emailId,
+        name: user.name,
+        role: user.role,
+        status: user.status,
+        createdAt: user.createdAt,
       });
     } catch (err) {
       return res

@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import MagazinesDao from "../../dao/MagazinesDao";
 import AuthDao from "../../dao/AuthDao";
 import { Status } from "../../../lib/enums";
+import { log } from "console";
 
 class MagazineService {
   async createMagazine(req: Request, res: Response) {
@@ -15,9 +16,6 @@ class MagazineService {
 
       const image = files?.image?.[0]?.filename;
       const pdf = files?.pdf?.[0]?.filename;
-      console.log("2");
-      console.log(image);
-      console.log(pdf);
 
       if (!image || !pdf) {
         return res.status(400).json({
@@ -49,8 +47,6 @@ class MagazineService {
         data: uploadMagazine,
       });
     } catch (err) {
-      console.log(err);
-
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
@@ -90,9 +86,9 @@ class MagazineService {
           message: "Unauthorized access. Please login again.",
         });
 
-      const magazine = await MagazinesDao.getMagazineByUser(id);
+      const magazines = await MagazinesDao.getMagazineByUser(id);
 
-      if (!magazine)
+      if (!magazines)
         return res.status(404).json({
           success: false,
           message: "No magazines found.",
@@ -101,7 +97,7 @@ class MagazineService {
       return res.status(200).json({
         success: true,
         message: "Magazines fetched successfully.",
-        data: magazine,
+        posts: magazines,
       });
     } catch (error) {
       return res.status(500).json({
@@ -144,6 +140,38 @@ class MagazineService {
     }
   }
 
+  async MyMagazine(req: Request, res: Response) {
+    try {
+      const id = req.params.id;
+
+      const magazine = await MagazinesDao.getMyMagazineById(id);
+
+      if (!magazine) {
+        return res.status(404).json({
+          success: false,
+          message: "Magazine not found",
+        });
+      }
+      const currentViews = magazine.views ?? 0;
+      console.log(currentViews);
+
+      const updatedMagazine = await MagazinesDao.updateMagazineById(id, {
+        views: currentViews + 1,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Magazine fetched successfully",
+        data: magazine,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
+
   async deleteMagazine(req: Request, res: Response) {
     try {
       const magazineid = req.params.id;
@@ -165,7 +193,7 @@ class MagazineService {
 
       const magazine = await MagazinesDao.getMagazineById(magazineid);
 
-      if (id !== magazine?.uploadedBy)
+      if (!magazine?.uploadedBy.equals(id))
         return res.status(403).json({
           success: false,
           message: "You are not authorized to perform this action.",
@@ -194,36 +222,26 @@ class MagazineService {
     }
   }
 
-  async updateMagazine(req: Request, res: Response) {
+  async findMagazineById(req: Request, res: Response) {
     try {
-      const data = JSON.parse(req.body.data);
-      const magazineId = req.params.id;
-      const id = req.user;
-      const files = req.files as {
-        image?: Express.Multer.File[];
-        pdfUrl?: Express.Multer.File[];
-      };
+      const id = req.params.id;
+      const magazines = await MagazinesDao.getMagazineById(id);
 
-      const magazine = await MagazinesDao.getMagazineById(magazineId);
-      if (id !== magazine?.uploadedBy)
-        return res
-          .status(401)
-          .json({ success: false, message: "Uathorized Access" });
-
-      const updateMagazine = await MagazinesDao.updateMagazineById(id, {
-        data,
-      });
-
-      if (!updateMagazine)
+      if (!magazines)
         return res.status(404).json({
           success: false,
-          message: "Unable to Update Magazine.",
+          message: "No magazines found.",
         });
 
+      const currentViews = magazines.views ?? 0;
+
+      const updatedMagazine = await MagazinesDao.updateMagazineById(id, {
+        views: currentViews + 1,
+      });
       return res.status(200).json({
         success: true,
-        message: "Magazine Updated successfully.",
-        data: updateMagazine,
+        message: "Magazines fetched successfully.",
+        data: magazines,
       });
     } catch (error) {
       return res.status(500).json({
@@ -232,6 +250,60 @@ class MagazineService {
       });
     }
   }
+
+  async updateMagazine(req: Request, res: Response) {
+  try {
+    const magazineId = req.params.id;
+    const userId = req.user;
+
+    
+    if (!req.body.data) {
+      return res.status(400).json({ success: false, message: "No data provided" });
+    }
+
+    const data = JSON.parse(req.body.data);
+
+    const files = req.files as {
+      image?: Express.Multer.File[];
+      pdf?: Express.Multer.File[];
+    };
+
+    const image = files?.image?.[0]?.filename;
+    const pdf = files?.pdf?.[0]?.filename;
+
+    const magazine = await MagazinesDao.getMagazineById(magazineId);
+    if (!magazine) {
+      return res.status(404).json({ success: false, message: "Magazine not found" });
+    }
+
+    if (magazine.uploadedBy.toString() !== userId?.toString()) {
+      return res.status(403).json({ success: false, message: "You are not authorized" });
+    }
+
+    const updatePayload: any = {};
+    if (data.title) updatePayload.title = data.title;
+    if (data.description) updatePayload.description = data.description;
+    if (data.category) updatePayload.category = data.category;
+    if (data.content) updatePayload.content = data.content;
+    if (image) updatePayload.image = image;
+    if (pdf) updatePayload.pdf = pdf;
+
+    const updatedMagazine = await MagazinesDao.updateMagazineById(
+      magazineId,
+      updatePayload
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Magazine updated successfully",
+      data: updatedMagazine,
+    });
+  } catch (error) {
+    console.log(error);
+    
+    return res.status(500).json({ success: false, message: "Internal Server Error" });
+  }
+}
 }
 
 export default new MagazineService();

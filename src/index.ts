@@ -13,12 +13,21 @@ const MONGO_URI = process.env.MONGO_URI!;
 
 const app = express();
 
+// app.use(
+//   cors({
+//     origin: [
+//       "http://localhost:3000",
+//       "https://thegloabalmagazines.netlify.app"
+//     ],
+//     credentials: true,
+//     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+//     allowedHeaders: ["Content-Type", "Authorization"],
+//   })
+// );
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "https://thegloabalmagazines.netlify.app"
-    ],
+    origin: "*", // Testing ke liye temporary sab allow karein
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],

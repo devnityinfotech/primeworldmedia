@@ -1,63 +1,27 @@
-import multer, { FileFilterCallback } from "multer";
-import path from "path";
-import fs from "fs";
-import { Request } from "express";
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import multer from "multer";
 
-const ensureDir = (dir: string) => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-};
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-const storage = multer.diskStorage({
-  destination: (
-    req: Request,
-    file: any,
-    cb: (error: Error | null, destination: string) => void
-  ) => {
-    let uploadPath = "uploads/files";
-
-    if (file.mimetype.startsWith("image/")) {
-      uploadPath = "uploads/images";
-    } else if (file.mimetype === "application/pdf") {
-      uploadPath = "uploads/pdfs";
-    }
-
-    ensureDir(uploadPath);
-    cb(null, uploadPath);
-  },
-
-  filename: (
-    req: Request,
-    file: any,
-    cb: (error: Error | null, filename: string) => void
-  ) => {
-    const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(
-      null,
-      `${file.fieldname}-${uniqueName}${path.extname(file.originalname)}`
-    );
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => {
+    const isImage = file.mimetype.startsWith("image/");
+    return {
+      folder: isImage ? "magazines/images" : "magazines/pdfs",
+      resource_type: isImage ? "image" : "raw",
+      public_id: `${file.fieldname}-${Date.now()}`,
+    };
   },
 });
 
-const fileFilter = (
-  req: Request,
-  file: any,
-  cb: FileFilterCallback
-) => {
-  if (
-    file.mimetype.startsWith("image/") ||
-    file.mimetype === "application/pdf"
-  ) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only images and PDFs are allowed"));
-  }
-};
-
 const upload = multer({
   storage,
-  fileFilter,
   limits: {
     fileSize: 50 * 1024 * 1024,
   },
@@ -66,7 +30,6 @@ const upload = multer({
 export const uploadMagazineFiles = upload.fields([
   { name: "image", maxCount: 1 },
   { name: "pdf", maxCount: 1 },
-  { name: "data" },
 ]);
 
 export const uploadSingleImage = upload.single("image");

@@ -7,15 +7,15 @@ import { log } from "console";
 class MagazineService {
   async createMagazine(req: Request, res: Response) {
     try {
-      const data = JSON.parse(req.body.data);
+      const data = typeof req.body.data === 'string' ? JSON.parse(req.body.data) : req.body.data;
 
       const files = req.files as {
         image?: Express.Multer.File[];
         pdf?: Express.Multer.File[];
       };
 
-      const image = files?.image?.[0]?.filename;
-      const pdf = files?.pdf?.[0]?.filename;
+      const image = files?.image?.[0]?.path;
+      const pdf = files?.pdf?.[0]?.path;
 
       if (!image || !pdf) {
         return res.status(400).json({

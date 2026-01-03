@@ -6,3 +6,4 @@ export type TypesObjectId = Types.ObjectId;
 
 export * from "./Magazine.Schema";
 export * from "./User.Schema";
+export * from "./News.Schema";

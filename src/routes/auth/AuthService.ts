@@ -26,12 +26,12 @@ class AuthService {
         emailId: email,
         password: hashedPassword,
       });
-      console.log("1");
+    
       if (!registeredUser)
         return res
           .status(401)
           .json({ sucess: false, message: "Something Went Wrong" });
-      console.log("0");
+
 
       return res
         .status(200)
@@ -96,7 +96,7 @@ class AuthService {
       });
 
       const token = jwt.sign({ user: user._id }, process.env.JWT_SECRET!, {
-        expiresIn: "15m",
+        expiresIn: "24h",
       });
 
       return res.status(200).json({

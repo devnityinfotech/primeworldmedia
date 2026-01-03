@@ -1,3 +1,4 @@
+import { Status } from "../../lib/enums";
 import { Magazines } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
 
@@ -7,10 +8,13 @@ class MagazinesDao {
   }
 
   async getAllMagazine() {
-    return Magazines.find();
+    return Magazines.find({status:{$ne:Status.ARCHIVED}});
   }
   async getMagazineByUser(_id: TypesObjectId) {
-    return Magazines.find({ uploadedBy: _id });
+    return Magazines.find({
+      uploadedBy: _id,
+      status: { $ne: Status.ARCHIVED },
+    });
   }
 
   async getMagazineById(id: TypesObjectId | string) {
@@ -25,12 +29,9 @@ class MagazinesDao {
       { new: true }
     );
   }
-  
 
   async getMyMagazineById(id: TypesObjectId | string) {
-    return Magazines.findOne({ _id: id, status: { $ne: "archived" } });
+    return Magazines.findOne({ _id: id, status: { $ne: Status.ARCHIVED } });
   }
-
-  
 }
 export default new MagazinesDao();

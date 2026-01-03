@@ -86,3 +86,5 @@ export const Magazines = model<IMagazinesDoc, IMagazinesModel>(
   MagazineSchema,
   "magazines"
 );
+
+

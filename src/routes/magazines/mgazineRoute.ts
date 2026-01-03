@@ -10,8 +10,23 @@ const magazineRoutes = Router();
 magazineRoutes.post(
   "/upload-magazine",
   verifyToken(),
-  validate(uploadMagazine),
-  uploadMagazineFiles,
+  (req, res, next) => {
+    uploadMagazineFiles(req, res, (err) => {
+      if (err) {
+        console.error("Multer/Cloudinary Error:", err);
+        return res.status(400).json({
+          success: false,
+          message: "File upload failed",
+          error: err.message || err,
+        });
+      }
+      next();
+    });
+  },
+  (req, res, next) => {
+    console.log("📁 Files received:", req.files);
+    next();
+  },
   magazineService.createMagazine as RequestHandler
 );
 

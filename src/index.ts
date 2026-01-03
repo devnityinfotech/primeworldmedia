@@ -40,16 +40,11 @@ app.use(express.json());
 const rootPath = process.cwd();
 
 
-["uploads", "uploads/images", "uploads/files", "uploads/pdfs"].forEach((dir) => {
-  const fullPath = path.join(rootPath, dir);
-  if (!fs.existsSync(fullPath)) {
-    fs.mkdirSync(fullPath, { recursive: true });
-  }
-});
 
-app.use("/uploads", express.static(path.join(rootPath, "uploads")));
 
 app.use("/api", routers);
+
+
 
 mongoose
   .connect(MONGO_URI)

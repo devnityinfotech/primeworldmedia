@@ -2,28 +2,112 @@ import { Request, Response } from "express";
 import MagazinesDao from "../../dao/MagazinesDao";
 import AuthDao from "../../dao/AuthDao";
 import { Status } from "../../../lib/enums";
-import { log } from "console";
+import util from "util";
+import { v2 as cloudinary } from "cloudinary";
 
 class MagazineService {
+  // async createMagazine(req: Request, res: Response) {
+  //   try {
+  //     let data;
+  //     try {
+  //       data =
+  //         typeof req.body.data === "string"
+  //           ? JSON.parse(req.body.data)
+  //           : req.body.data;
+  //     } catch (parseError) {
+  //       return res.status(400).json({
+  //         success: false,
+  //         message: "Invalid JSON format in data field",
+  //       });
+  //     }
+
+  //     const files = req.files as
+  //       | { image?: Express.Multer.File[]; pdf?: Express.Multer.File[] }
+  //       | undefined;
+  //     const image = (files?.image?.[0] as any)?.path; // Cloudinary hosted URL
+  //     const pdfPublicId =
+  //       (files?.pdf?.[0] as any)?.public_id ||
+  //       (files?.pdf?.[0] as any)?.filename;
+
+  //     const pdfUrl = cloudinary.url(pdfPublicId, {
+  //       resource_type: "raw",
+  //       folder: "magazines/pdfs",
+  //       format: "pdf", // 🔥 forces .pdf extension
+  //     });
+
+  //     // Database entry
+
+  //     // if (!image || !pdf) {
+  //     //   return res.status(400).json({
+  //     //     success: false,
+  //     //     message: "Both image and PDF file are required.",
+  //     //   });
+  //     // }
+
+  //     const _id = req.user;
+  //     if (!_id) {
+  //       return res
+  //         .status(401)
+  //         .json({ success: false, message: "Unauthorized" });
+  //     }
+
+  //     const user = await AuthDao.findUserById(_id);
+
+  //     const uploadMagazine = await MagazinesDao.createMagazine({
+  //       ...data,
+  //       author: user?.name || "Unknown",
+  //       uploadedBy: _id,
+  //       image,
+  //       pdf: pdfUrl,
+  //     });
+
+  //     if (!uploadMagazine) {
+  //       return res.status(500).json({
+  //         success: false,
+  //         message: "Failed to upload magazine.",
+  //       });
+  //     }
+
+  //     return res.status(201).json({
+  //       success: true,
+  //       message: "Magazine uploaded successfully.",
+  //       data: uploadMagazine,
+  //     });
+  //   } catch (err) {
+  //     // Ye line terminal mein object ko poora khol degi
+  //     console.log(
+  //       "DETAILED ERROR:",
+  //       util.inspect(err, { showHidden: false, depth: null, colors: true })
+  //     );
+
+  //     return res.status(500).json({
+  //       success: false,
+  //       message: "Internal Server Error",
+  //       error: String(err),
+  //     });
+  //   }
+  // }
+
   async createMagazine(req: Request, res: Response) {
     try {
-      const data = typeof req.body.data === 'string' ? JSON.parse(req.body.data) : req.body.data;
-
+      const data =
+        typeof req.body.data === "string"
+          ? JSON.parse(req.body.data)
+          : req.body.data;
       const files = req.files as {
         image?: Express.Multer.File[];
         pdf?: Express.Multer.File[];
       };
-
       const image = files?.image?.[0]?.path;
-      const pdf = files?.pdf?.[0]?.path;
-
+      const pdf = files?.pdf?.[0]?.path; 
+      
       if (!image || !pdf) {
         return res.status(400).json({
           success: false,
           message: "Both image and PDF file are required.",
         });
       }
-
+      
       const _id = req.user;
       const user = await AuthDao.findUserById(_id);
       const uploadMagazine = await MagazinesDao.createMagazine({
@@ -33,14 +117,14 @@ class MagazineService {
         image,
         pdf,
       });
-
+      
       if (!uploadMagazine) {
         return res.status(500).json({
           success: false,
           message: "Failed to upload magazine. Please try again.",
         });
       }
-
+      
       return res.status(201).json({
         success: true,
         message: "Magazine uploaded successfully.",
@@ -252,58 +336,65 @@ class MagazineService {
   }
 
   async updateMagazine(req: Request, res: Response) {
-  try {
-    const magazineId = req.params.id;
-    const userId = req.user;
+    try {
+      const magazineId = req.params.id;
+      const userId = req.user;
 
-    
-    if (!req.body.data) {
-      return res.status(400).json({ success: false, message: "No data provided" });
+      if (!req.body.data) {
+        return res
+          .status(400)
+          .json({ success: false, message: "No data provided" });
+      }
+
+      const data = JSON.parse(req.body.data);
+
+      const files = req.files as {
+        image?: Express.Multer.File[];
+        pdf?: Express.Multer.File[];
+      };
+
+      const image = files?.image?.[0]?.filename;
+      const pdf = files?.pdf?.[0]?.filename;
+
+      const magazine = await MagazinesDao.getMagazineById(magazineId);
+      if (!magazine) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Magazine not found" });
+      }
+
+      if (magazine.uploadedBy.toString() !== userId?.toString()) {
+        return res
+          .status(403)
+          .json({ success: false, message: "You are not authorized" });
+      }
+
+      const updatePayload: any = {};
+      if (data.title) updatePayload.title = data.title;
+      if (data.description) updatePayload.description = data.description;
+      if (data.category) updatePayload.category = data.category;
+      if (data.content) updatePayload.content = data.content;
+      if (image) updatePayload.image = image;
+      if (pdf) updatePayload.pdf = pdf;
+
+      const updatedMagazine = await MagazinesDao.updateMagazineById(
+        magazineId,
+        updatePayload
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Magazine updated successfully",
+        data: updatedMagazine,
+      });
+    } catch (error) {
+      console.log(error);
+
+      return res
+        .status(500)
+        .json({ success: false, message: "Internal Server Error" });
     }
-
-    const data = JSON.parse(req.body.data);
-
-    const files = req.files as {
-      image?: Express.Multer.File[];
-      pdf?: Express.Multer.File[];
-    };
-
-    const image = files?.image?.[0]?.filename;
-    const pdf = files?.pdf?.[0]?.filename;
-
-    const magazine = await MagazinesDao.getMagazineById(magazineId);
-    if (!magazine) {
-      return res.status(404).json({ success: false, message: "Magazine not found" });
-    }
-
-    if (magazine.uploadedBy.toString() !== userId?.toString()) {
-      return res.status(403).json({ success: false, message: "You are not authorized" });
-    }
-
-    const updatePayload: any = {};
-    if (data.title) updatePayload.title = data.title;
-    if (data.description) updatePayload.description = data.description;
-    if (data.category) updatePayload.category = data.category;
-    if (data.content) updatePayload.content = data.content;
-    if (image) updatePayload.image = image;
-    if (pdf) updatePayload.pdf = pdf;
-
-    const updatedMagazine = await MagazinesDao.updateMagazineById(
-      magazineId,
-      updatePayload
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Magazine updated successfully",
-      data: updatedMagazine,
-    });
-  } catch (error) {
-    console.log(error);
-    
-    return res.status(500).json({ success: false, message: "Internal Server Error" });
   }
-}
 }
 
 export default new MagazineService();

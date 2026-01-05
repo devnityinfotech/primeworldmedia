@@ -51,20 +51,22 @@ const storage = new CloudinaryStorage({
   params: async (req, file) => {
     const isPDF = file.mimetype === "application/pdf";
 
-    const baseParams = {
-      upload_preset: "ml_default",
-      folder: isPDF ? "magazines/pdfs" : "magazines/images",
-      resource_type: isPDF ? "raw" : "image",
-    };
-
     if (isPDF) {
+      const cleanName = file.originalname.replace(/\.[^/.]+$/, "");
       return {
-        ...baseParams,
-        public_id: file.originalname, 
+        upload_preset: "ml_default",
+        folder: "magazines/pdfs", 
+        resource_type: "raw",
+        public_id: `${cleanName}.pdf`, 
+        type: "upload", 
       };
     }
 
-    return baseParams;
+    return {
+      upload_preset: "ml_default",
+      folder: "magazines/images",
+      resource_type: "image",
+    };
   },
 });
 

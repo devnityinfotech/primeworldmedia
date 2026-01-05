@@ -94,37 +94,40 @@ class MagazineService {
         typeof req.body.data === "string"
           ? JSON.parse(req.body.data)
           : req.body.data;
+
       const files = req.files as {
         image?: Express.Multer.File[];
         pdf?: Express.Multer.File[];
       };
+
       const image = files?.image?.[0]?.path;
-      const pdf = files?.pdf?.[0]?.path; 
-      
+      const pdf = files?.pdf?.[0]?.path;
+
       if (!image || !pdf) {
         return res.status(400).json({
           success: false,
           message: "Both image and PDF file are required.",
         });
       }
-      
-      const _id = req.user;
-      const user = await AuthDao.findUserById(_id);
+
+      const userId = req.user;
+      const user = await AuthDao.findUserById(userId);
+
       const uploadMagazine = await MagazinesDao.createMagazine({
         ...data,
         author: user?.name,
-        uploadedBy: _id,
+        uploadedBy: userId,
         image,
         pdf,
       });
-      
+
       if (!uploadMagazine) {
         return res.status(500).json({
           success: false,
           message: "Failed to upload magazine. Please try again.",
         });
       }
-      
+
       return res.status(201).json({
         success: true,
         message: "Magazine uploaded successfully.",
@@ -134,7 +137,7 @@ class MagazineService {
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
-        err,
+        error: String(err),
       });
     }
   }

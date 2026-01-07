@@ -24,4 +24,12 @@ services:
 
       - key: MONGO_URI
         value: mongodb+srv://devnity:Milkhi10282004@theglobalmagazine.t38uov5.mongodb.net/theglobalmagazines?retryWrites=true&w=majority&appName=theglobalmagazine
+      - key: CLOUDINARY_CLOUD_NAME
+        value: de8b2z5cj
+
+      - key: CLOUDINARY_API_KEY
+        value: 474439569847539
+
+      - key: CLOUDINARY_API_SECRET
+        value: zF73y06X4lNulBZDCAKG9UoStiE
 

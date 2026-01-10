@@ -355,8 +355,8 @@ class MagazineService {
         pdf?: Express.Multer.File[];
       };
 
-      const image = files?.image?.[0]?.filename;
-      const pdf = files?.pdf?.[0]?.filename;
+      const image = files?.image?.[0]?.path;
+      const pdf = files?.pdf?.[0]?.path;
 
       const magazine = await MagazinesDao.getMagazineById(magazineId);
       if (!magazine) {

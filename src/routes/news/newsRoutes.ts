@@ -12,4 +12,12 @@ newsRoutes.post(
   newsService.createNews as RequestHandler
 );
 
+newsRoutes.get("/get-news", newsService.getAllNews as RequestHandler);
+
+newsRoutes.get(
+  "/getMagazineId/:id",
+  newsService.getMagazineById as RequestHandler
+);
+
+
 export { newsRoutes };

@@ -64,6 +64,29 @@ class newsService {
       });
     }
   }
+
+  async getMagazineById(req: Request, res: Response) {
+    try {
+      const newsId = req.params.id;
+      const news = await NewsDao.getNewsById(newsId);
+      if (!news) {
+        return res.status(404).json({
+          success: false,
+          message: "No News Found",
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        message: "News Found",
+        news,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
 }
 
 export default new newsService();

@@ -87,6 +87,18 @@ class newsService {
       });
     }
   }
+
+  async getYourNews(req: Request, res: Response) {
+    try {
+      const user = req.user;
+      
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
 }
 
 export default new newsService();

@@ -8,13 +8,15 @@ class MagazinesDao {
   }
 
   async getAllMagazine() {
-    return Magazines.find({status:{$ne:Status.ARCHIVED}}).sort({ createdAt: -1 });;
+    return Magazines.find({ status: { $ne: Status.ARCHIVED } }).sort({
+      createdAt: -1,
+    });
   }
   async getMagazineByUser(_id: TypesObjectId) {
     return Magazines.find({
       uploadedBy: _id,
       status: { $ne: Status.ARCHIVED },
-    });
+    }).sort({ createdAt: -1, });
   }
 
   async getMagazineById(id: TypesObjectId | string) {

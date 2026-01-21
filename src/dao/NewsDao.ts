@@ -20,12 +20,13 @@ class newsDao {
 
   async getYourNews(id: TypesObjectId | string) {
     return News.find({ uploadedBy: id, status: { $ne: Status.ARCHIVED } }).sort(
-      { createdAt: -1 }
+      { createdAt: -1 },
     );
   }
 
   async updateNews(id: TypesObjectId | string, data: object) {
-    return News.findOne({ _id: id }, { $set: data }, { new: true });
+    // findOne ko findOneAndUpdate se replace karein
+    return News.findOneAndUpdate({ _id: id }, { $set: data }, { new: true });
   }
 }
 

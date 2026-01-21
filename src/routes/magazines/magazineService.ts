@@ -239,7 +239,7 @@ class MagazineService {
         });
       }
       const currentViews = magazine.views ?? 0;
-      console.log(currentViews);
+      
 
       const updatedMagazine = await MagazinesDao.updateMagazineById(id, {
         views: currentViews + 1,
@@ -384,6 +384,12 @@ class MagazineService {
         updatePayload
       );
 
+      if (!updatedMagazine) {
+        return res.status(404).json({
+          success: false,
+          message: "Magazine update failed",
+        });
+      }
       return res.status(200).json({
         success: true,
         message: "Magazine updated successfully",

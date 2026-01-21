@@ -17,6 +17,16 @@ class newsDao {
   async getNewsById(id: TypesObjectId | string) {
     return News.findOne({ _id: id, status: { $ne: Status.ARCHIVED } });
   }
+
+  async getYourNews(id: TypesObjectId | string) {
+    return News.find({ uploadedBy: id, status: { $ne: Status.ARCHIVED } }).sort(
+      { createdAt: -1 }
+    );
+  }
+
+  async updateNews(id: TypesObjectId | string, data: object) {
+    return News.findOne({ _id: id }, { $set: data }, { new: true });
+  }
 }
 
 export default new newsDao();

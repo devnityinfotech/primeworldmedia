@@ -19,5 +19,23 @@ newsRoutes.get(
   newsService.getMagazineById as RequestHandler
 );
 
+newsRoutes.get(
+  "/getYour-news",
+  verifyToken(),
+  newsService.getYourNews as RequestHandler
+);
+
+newsRoutes.put(
+  "/updateNews/:id",
+  verifyToken(),
+  uploadNewsImage,
+  newsService.updateNews as RequestHandler
+);
+
+newsRoutes.put(
+  "deleteMagazine/:id",
+  verifyToken(),
+  newsService.deleteNews as RequestHandler
+);
 
 export { newsRoutes };

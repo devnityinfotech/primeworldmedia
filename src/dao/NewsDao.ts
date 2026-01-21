@@ -25,7 +25,6 @@ class newsDao {
   }
 
   async updateNews(id: TypesObjectId | string, data: object) {
-    // findOne ko findOneAndUpdate se replace karein
     return News.findOneAndUpdate({ _id: id }, { $set: data }, { new: true });
   }
 }

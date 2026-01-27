@@ -31,27 +31,26 @@ app.use("/api", routers);
 
 // --- Self-Ping Function ---
 // Axios ki jagah native fetch use karein
-const keepAlive = () => {
-  setInterval(async () => {
-    try {
-      await fetch("https://theglobalmagazine-backend.onrender.com/ping");
-      console.log("Keep-alive ping sent");
-    } catch (error: unknown) { // TypeScript defaults to unknown
-      if (error instanceof Error) {
-        console.error("Keep-alive fetch failed:", error.message);
-      } else {
-        console.error("An unknown error occurred");
-      }
-    }
-  }, 600000); 
-};
+// const keepAlive = () => {
+//   setInterval(async () => {
+//     try {
+//       await fetch("https://theglobalmagazine-backend.onrender.com/ping");
+//       console.log("Keep-alive ping sent");
+//     } catch (error: unknown) { // TypeScript defaults to unknown
+//       if (error instanceof Error) {
+//         console.error("Keep-alive fetch failed:", error.message);
+//       } else {
+//         console.error("An unknown error occurred");
+//       }
+//     }
+//   }, 600000); 
+// };
 mongoose
   .connect(MONGO_URI)
   .then(() => {
     console.log("Database connection successful");
     app.listen(PORT, () => {
       console.log(`Server running at http://localhost:${PORT}`);
-      keepAlive(); 
     });
   })
   .catch((err) => {

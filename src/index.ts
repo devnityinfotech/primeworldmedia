@@ -22,29 +22,10 @@ app.use(
 
 app.use(express.json());
 
-// --- Health Check Route ---
-app.get("/ping", (req, res) => {
-  res.status(200).send("Alive");
-});
 
 app.use("/api", routers);
 
-// --- Self-Ping Function ---
-// Axios ki jagah native fetch use karein
-// const keepAlive = () => {
-//   setInterval(async () => {
-//     try {
-//       await fetch("https://theglobalmagazine-backend.onrender.com/ping");
-//       console.log("Keep-alive ping sent");
-//     } catch (error: unknown) { // TypeScript defaults to unknown
-//       if (error instanceof Error) {
-//         console.error("Keep-alive fetch failed:", error.message);
-//       } else {
-//         console.error("An unknown error occurred");
-//       }
-//     }
-//   }, 600000); 
-// };
+
 mongoose
   .connect(MONGO_URI)
   .then(() => {

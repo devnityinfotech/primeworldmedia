@@ -7,9 +7,9 @@
     "lib": "lib"
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "nodemon src/index.ts",
-    "start": "node dist/src/index.js"
+    "build": "node --max-old-space-size=450 node_modules/.bin/tsc",
+    "dev": "nodemon --exec \"node --max-old-space-size=450\" src/index.ts",
+    "start": "node --max-old-space-size=450 dist/src/index.js"
   },
   "keywords": [],
   "author": "",

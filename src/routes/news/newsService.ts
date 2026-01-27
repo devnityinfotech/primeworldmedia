@@ -70,9 +70,11 @@ class newsService {
       const newsId = req.params.id;
       const news = await NewsDao.getNewsById(newsId);
       if (!news) {
+
         return res.status(404).json({
           success: false,
           message: "No News Found",
+          
         });
       }
       const currentViews = news.views ?? 0;

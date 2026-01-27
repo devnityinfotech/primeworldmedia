@@ -23,7 +23,7 @@ services:
         value: lBgQOhFisFW-CTU1iLpPtMi8D22gmwjCWf8rikaeY-6UTCqicnHqUfQfCadz5pSPpdX4yF2321mG1l2riC8YcQ
 
       - key: MONGO_URI
-        value: mongodb+srv://devnity:Milkhi10282004@theglobalmagazine.t38uov5.mongodb.net/theglobalmagazines?retryWrites=true&w=majority&appName=theglobalmagazine
+        value: mongodb+srv://devnity:devnity@devnity.hlyx9iw.mongodb.net/primeworldmedia?retryWrites=true&w=majority
       - key: CLOUDINARY_CLOUD_NAME
         value: de8b2z5cj
 

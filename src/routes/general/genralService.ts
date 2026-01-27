@@ -7,8 +7,7 @@ class GeneralService {
 
       if (!email)
         return res.status(401).json({ success: false, message: "Empty" });
-      
-
+    
       const availiability = await generalDao.findExisting(email);
 
       if (availiability)

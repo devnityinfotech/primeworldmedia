@@ -1,0 +1,220 @@
+import { Request, Response } from "express";
+import AuthDao from "../../dao/AuthDao";
+import StoriesDao from "../../dao/StoriesDao";
+import { Status } from "../../../lib/enums";
+class StoriesService {
+  async createStories(req: Request, res: Response) {
+    try {
+      const data = JSON.parse(req.body.data);
+      const files = req.files as {
+        image?: Express.Multer.File[];
+      };
+      const image = files?.image?.[0]?.path;
+
+      if (!image) {
+        return res.status(400).json({
+          success: false,
+          message: "Image is required.",
+        });
+      }
+
+      const user = req.user;
+      const account = await AuthDao.findUserById(user);
+      if (!account)
+        return res.status(404).json({
+          success: false,
+          message: "User Not Found required.",
+        });
+      const Stories = await StoriesDao.createStories({
+        ...data,
+        uploadedBy: user,
+        image: image,
+        author: account.name,
+      });
+      return res.status(201).json({
+        success: true,
+        message: "Stories uploaded successfully.",
+        data: Stories,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
+
+  async getAllStories(req: Request, res: Response) {
+    try {
+      const data = await StoriesDao.getStories();
+      if (!data)
+        return res
+          .status(404)
+          .json({ success: false, message: "No Stories Found" });
+
+      return res.status(200).json({
+        success: true,
+        message: "Stories fetched successfully.",
+        data: data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
+
+  async getMagazineById(req: Request, res: Response) {
+    try {
+      const StoriesId = req.params.id;
+      const Stories = await StoriesDao.getStoriesById(StoriesId);
+      if (!Stories) {
+
+        return res.status(404).json({
+          success: false,
+          message: "No Stories Found",
+          
+        });
+      }
+      const currentViews = Stories.views ?? 0;
+
+      const updateViews = await StoriesDao.updateStories(StoriesId, {
+        views: currentViews + 1,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Stories Found",
+        Stories,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+        error
+      });
+    }
+  }
+
+  async getYourStories(req: Request, res: Response) {
+    try {
+      const user = req.user;
+      const account = await AuthDao.findUserById(user);
+
+      if (!account)
+        return res.status(404).json({
+          success: false,
+          message: "Magazine not found for this user",
+        });
+
+      const Stories = await StoriesDao.getYourStories(user);
+
+      if (!Stories || Stories.length === 0) {
+        return res.status(200).json({
+          success: true,
+          message: "No Stories found",
+          data: [],
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        message: "Stories fetched successfully",
+        data: Stories || [],
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+        error
+      });
+    }
+  }
+
+  async updateStories(req: Request, res: Response) {
+    try {
+      const userId = req.user;
+      const StoriesId = req.params.Id;
+      const data = JSON.parse(req.body.data);
+      const files = req.files as {
+        image?: Express.Multer.File[];
+      };
+      const image = files?.image?.[0]?.path;
+      const user = await AuthDao.findUserById(userId);
+      const Stories = await StoriesDao.getStoriesById(StoriesId);
+
+      if (!Stories)
+        return res
+          .status(404)
+          .json({ success: false, message: "No Stories Found" });
+
+      if (Stories.uploadedBy.toString() !== user?._id.toString()) {
+        return res
+          .status(403)
+          .json({ success: false, message: "You are not authorized" });
+      }
+      const updatePayload: any = {};
+      if (image) updatePayload.image = image;
+      if (data.title) updatePayload.title = data.title;
+      if (data.description) updatePayload.description = data.description;
+      if (data.content) updatePayload.content = data.content;
+      if (data.category) updatePayload.category = data.category;
+
+      const updateStories = await StoriesDao.updateStories(StoriesId, data);
+      if (!updateStories)
+        return res.status(404).json({
+          success: false,
+          message: "Magazine not found or update failed",
+        });
+
+      return res.status(200).json({
+        success: true,
+        message: "Magazine updated successfully",
+        data: updateStories,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }
+
+  async deleteStories(req: Request, res: Response) {
+    try {
+      const id = req.user;
+      const StoriesId = req.params.id;
+
+      const user = await AuthDao.findUserById(id);
+      const Stories = await StoriesDao.getStoriesById(StoriesId);
+      if (!Stories)
+        return res
+          .status(404)
+          .json({ success: false, message: "No Stories Found" });
+      if (Stories.uploadedBy.toString() !== user?._id.toString())
+        return res.status(401).json({
+          success: false,
+          message: "Access denied",
+        });
+      const deletedStories = await StoriesDao.updateStories(StoriesId, {
+        status: Status.ARCHIVED,
+      });
+
+      if (!deletedStories)
+        return res
+          .status(400)
+          .json({ success: false, message: "Unable to delete Magazine" });
+
+            return res
+              .status(200)
+              .json({ success: true, message: "Magazine Deleted Successfully" });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal Server Error",
+      });
+    }
+  }   
+}
+
+export default new StoriesService();

@@ -4,6 +4,7 @@ import { authRoutes } from "./auth/AuthRoutes";
 import { newsRoutes } from "./news/newsRoutes";
 import { ArticleRoutes } from "./articles/ArticleRoute";
 import { generalRoute } from "./general/generalRoute";
+import { StoriesRoutes } from "./stories/storyRoutes";
 
 const routers = Router();
 
@@ -12,6 +13,7 @@ routers.use("/magazines", magazineRoutes);
 routers.use("/news", newsRoutes);
 routers.use("/articles", ArticleRoutes);
 routers.use("/general", generalRoute);
+routers.use("/stories", StoriesRoutes);
 
 routers.get("/health-check", (req: Request, res: Response) => {
   return res.status(200).json({ success: true, message: "router health: OK" });

@@ -33,7 +33,7 @@ StoriesRoutes.put(
 );
 
 StoriesRoutes.put(
-  "deleteMagazine/:id",
+  "/deleteMagazine/:id",
   verifyToken(),
   StoriesService.deleteStories as RequestHandler
 );

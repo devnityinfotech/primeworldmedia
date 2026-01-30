@@ -36,7 +36,7 @@ ArticleRoutes.put(
 );
 
 ArticleRoutes.put(
-  "deleteMagazine/:id",
+  "/deleteMagazine/:id",
   verifyToken(),
   ArticleService.deleteArticle as RequestHandler,
 );

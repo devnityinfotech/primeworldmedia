@@ -33,7 +33,7 @@ newsRoutes.put(
 );
 
 newsRoutes.put(
-  "deleteMagazine/:id",
+  "/deleteMagazine/:id",
   verifyToken(),
   newsService.deleteNews as RequestHandler
 );

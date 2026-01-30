@@ -136,7 +136,7 @@ class articleService {
   async updateArticle(req: Request, res: Response) {
     try {
       const userId = req.user;
-      const ArticleId = req.params.Id;
+      const ArticleId = req.params.id;
       const data = JSON.parse(req.body.data);
       const files = req.files as {
         image?: Express.Multer.File[];

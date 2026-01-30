@@ -134,7 +134,9 @@ class newsService {
   async updateNews(req: Request, res: Response) {
     try {
       const userId = req.user;
-      const newsId = req.params.Id;
+      const newsId = req.params.id;
+      console.log(newsId);
+      
       const data = JSON.parse(req.body.data);
       const files = req.files as {
         image?: Express.Multer.File[];
@@ -142,6 +144,8 @@ class newsService {
       const image = files?.image?.[0]?.path;
       const user = await AuthDao.findUserById(userId);
       const news = await NewsDao.getNewsById(newsId);
+      console.log(news);
+      
 
       if (!news)
         return res
@@ -164,12 +168,12 @@ class newsService {
       if (!updateNews)
         return res.status(404).json({
           success: false,
-          message: "Magazine not found or update failed",
+          message: "News not found or update failed",
         });
 
       return res.status(200).json({
         success: true,
-        message: "Magazine updated successfully",
+        message: "News updated successfully",
         data: updateNews,
       });
     } catch (error) {

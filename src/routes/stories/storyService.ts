@@ -134,7 +134,7 @@ class StoriesService {
   async updateStories(req: Request, res: Response) {
     try {
       const userId = req.user;
-      const StoriesId = req.params.Id;
+      const StoriesId = req.params.id;
       const data = JSON.parse(req.body.data);
       const files = req.files as {
         image?: Express.Multer.File[];

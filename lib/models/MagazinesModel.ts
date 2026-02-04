@@ -21,7 +21,10 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
       required: true,
     },
 
-  
+    content: {
+      type: String,
+      trim: true,
+    },
     image: {
       type: String,
     },
@@ -74,13 +77,11 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
     timestamps: true,
     toJSON: { getters: true },
     toObject: { getters: true },
-  }
+  },
 );
 
 export const Magazines = model<IMagazinesDoc, IMagazinesModel>(
   "Magazine",
   MagazineSchema,
-  "magazines"
+  "magazines",
 );
-
-

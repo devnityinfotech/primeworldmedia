@@ -8,6 +8,7 @@ export interface IStories {
   description: string;
   image: string;
   category: string;
+  content?: string;
   date: string;
   author: string;
   status: string;

@@ -135,7 +135,7 @@ class StoriesService {
     try {
       const userId = req.user;
       const StoriesId = req.params.id;
-      const data = JSON.parse(req.body.data);
+      const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
       };
@@ -160,7 +160,7 @@ class StoriesService {
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;
 
-      const updateStories = await StoriesDao.updateStories(StoriesId, data);
+      const updateStories = await StoriesDao.updateStories(StoriesId, updatePayload);
       if (!updateStories)
         return res.status(404).json({
           success: false,

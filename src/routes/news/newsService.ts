@@ -70,11 +70,9 @@ class newsService {
       const newsId = req.params.id;
       const news = await NewsDao.getNewsById(newsId);
       if (!news) {
-
         return res.status(404).json({
           success: false,
           message: "No News Found",
-          
         });
       }
       const currentViews = news.views ?? 0;
@@ -92,7 +90,7 @@ class newsService {
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
-        error
+        error,
       });
     }
   }
@@ -126,7 +124,7 @@ class newsService {
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
-        error
+        error,
       });
     }
   }
@@ -135,18 +133,13 @@ class newsService {
     try {
       const userId = req.user;
       const newsId = req.params.id;
-      console.log(newsId);
-      
-      const data = JSON.parse(req.body.data);
+      const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
       };
       const image = files?.image?.[0]?.path;
       const user = await AuthDao.findUserById(userId);
       const news = await NewsDao.getNewsById(newsId);
-      console.log(news);
-      
-
       if (!news)
         return res
           .status(404)
@@ -163,8 +156,7 @@ class newsService {
       if (data.description) updatePayload.description = data.description;
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;
-
-      const updateNews = await NewsDao.updateNews(newsId, data);
+      const updateNews = await NewsDao.updateNews(newsId, updatePayload);
       if (!updateNews)
         return res.status(404).json({
           success: false,
@@ -209,16 +201,16 @@ class newsService {
           .status(400)
           .json({ success: false, message: "Unable to delete Magazine" });
 
-            return res
-              .status(200)
-              .json({ success: true, message: "Magazine Deleted Successfully" });
+      return res
+        .status(200)
+        .json({ success: true, message: "Magazine Deleted Successfully" });
     } catch (error) {
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
       });
     }
-  }   
+  }
 }
 
 export default new newsService();

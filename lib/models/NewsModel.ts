@@ -20,11 +20,7 @@ const NewsSchema = new Schema<INewsDoc>({
           required: true,
         },
     
-        content: {
-          type: String,
-          trim: true,
-        },
-    
+      
         image: {
           type: String,
         },

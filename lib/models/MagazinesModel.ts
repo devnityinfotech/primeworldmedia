@@ -21,11 +21,7 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
       required: true,
     },
 
-    content: {
-      type: String,
-      trim: true,
-    },
-
+  
     image: {
       type: String,
     },

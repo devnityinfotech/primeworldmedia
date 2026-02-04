@@ -20,11 +20,7 @@ const StoriesSchema = new Schema<IStoriesDoc>({
           required: true,
         },
     
-        content: {
-          type: String,
-          trim: true,
-        },
-    
+        
         image: {
           type: String,
         },

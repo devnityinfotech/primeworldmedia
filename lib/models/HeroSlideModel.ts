@@ -20,6 +20,7 @@ const heroSlideSchema = new Schema<IHeroSlidesDoc>(
       required: true,
     },
     status: {
+      type: String,
       enum: Object.values(Status),
       default: Status.ACTIVE,
       required: true,

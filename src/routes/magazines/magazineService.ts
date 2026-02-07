@@ -97,16 +97,16 @@ class MagazineService {
 
       const files = req.files as {
         image?: Express.Multer.File[];
-        pdf?: Express.Multer.File[];
+        //pdf?: Express.Multer.File[];
       };
 
       const image = files?.image?.[0]?.path;
-      const pdf = files?.pdf?.[0]?.path;
+     // const pdf = files?.pdf?.[0]?.path;
 
-      if (!image || !pdf) {
+      if (!image) {
         return res.status(400).json({
           success: false,
-          message: "Both image and PDF file are required.",
+          message: "image is required.",
         });
       }
 
@@ -118,7 +118,7 @@ class MagazineService {
         author: user?.name,
         uploadedBy: userId,
         image,
-        pdf,
+     
       });
 
       if (!uploadMagazine) {

@@ -7,7 +7,7 @@ class GeneralService {
 
       if (!email)
         return res.status(401).json({ success: false, message: "Empty" });
-    
+
       const availiability = await generalDao.findExisting(email);
 
       if (availiability)
@@ -21,6 +21,33 @@ class GeneralService {
         return res
           .status(200)
           .json({ success: true, message: "Subescribed Successfully" });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ success: false, message: "Internal Server Error" });
+    }
+  }
+
+  async createHomePage(req: Request, res: Response) {
+    try {
+      const data = JSON.parse(req.body.data);
+      const files = req.files as {
+        image?: Express.Multer.File[];
+      };
+      const image = files?.image?.[0]?.path;
+
+      if (!image) {
+        return res.status(400).json({
+          success: false,
+          message: "Image is required.",
+        });
+      }
+
+      const banner = await generalDao.createHomePageBanner({
+        ...data,
+        image
+      });
+      
     } catch (error) {
       return res
         .status(500)

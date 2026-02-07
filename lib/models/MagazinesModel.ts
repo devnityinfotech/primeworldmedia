@@ -71,6 +71,7 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
     },
     pdf: {
       type: String,
+      default:"",
     },
   },
   {

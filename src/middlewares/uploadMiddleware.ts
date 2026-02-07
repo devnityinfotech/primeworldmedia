@@ -41,7 +41,7 @@ export const uploadMagazineFiles = multer({
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
 }).fields([
   { name: "image", maxCount: 1 },
-  { name: "pdf", maxCount: 1 },
+  //{ name: "pdf", maxCount: 1 },
 ]);
 
 export const uploadNewsImage = multer({

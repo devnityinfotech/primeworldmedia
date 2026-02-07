@@ -71,7 +71,6 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
     },
     pdf: {
       type: String,
-      default:"https://res.cloudinary.com/de8b2z5cj/raw/upload/v1770460912/magazines/pdfs/Untitled.pdf",
     },
   },
   {

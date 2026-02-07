@@ -101,7 +101,7 @@ class MagazineService {
       };
 
       const image = files?.image?.[0]?.path;
-     // const pdf = files?.pdf?.[0]?.path;
+      // const pdf = files?.pdf?.[0]?.path;
 
       if (!image) {
         return res.status(400).json({
@@ -118,7 +118,6 @@ class MagazineService {
         author: user?.name,
         uploadedBy: userId,
         image,
-     
       });
 
       if (!uploadMagazine) {
@@ -239,7 +238,6 @@ class MagazineService {
         });
       }
       const currentViews = magazine.views ?? 0;
-      
 
       const updatedMagazine = await MagazinesDao.updateMagazineById(id, {
         views: currentViews + 1,
@@ -287,7 +285,7 @@ class MagazineService {
 
       const deletedMagazine = await MagazinesDao.updateMagazineById(
         magazineid,
-        { status: Status.ARCHIVED }
+        { status: Status.ARCHIVED },
       );
 
       if (!deletedMagazine)
@@ -352,11 +350,9 @@ class MagazineService {
 
       const files = req.files as {
         image?: Express.Multer.File[];
-        pdf?: Express.Multer.File[];
       };
 
       const image = files?.image?.[0]?.path;
-      const pdf = files?.pdf?.[0]?.path;
 
       const magazine = await MagazinesDao.getMagazineById(magazineId);
       if (!magazine) {
@@ -377,11 +373,11 @@ class MagazineService {
       if (data.category) updatePayload.category = data.category;
       if (data.content) updatePayload.content = data.content;
       if (image) updatePayload.image = image;
-      if (pdf) updatePayload.pdf = pdf;
+      if (data.pdf) updatePayload.pdf = data.pdf;
 
       const updatedMagazine = await MagazinesDao.updateMagazineById(
         magazineId,
-        updatePayload
+        updatePayload,
       );
 
       if (!updatedMagazine) {

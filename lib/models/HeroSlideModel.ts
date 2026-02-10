@@ -19,6 +19,10 @@ const heroSlideSchema = new Schema<IHeroSlidesDoc>(
       type: Number,
       required: true,
     },
+    label: {
+      type: String,
+      required: true,
+    },
     status: {
       type: String,
       enum: Object.values(Status),

@@ -34,6 +34,7 @@ class GeneralService {
       const files = req.files as {
         image?: Express.Multer.File[];
       };
+
       const image = files?.image?.[0]?.path;
 
       if (!image) {
@@ -45,9 +46,57 @@ class GeneralService {
 
       const banner = await generalDao.createHomePageBanner({
         ...data,
-        image
+        image,
       });
-      
+
+      if (!banner)
+        return res.status(424).json({
+          success: false,
+          message: "Unable to Create bannner Try Again",
+        });
+
+      return res
+        .status(200)
+        .json({ success: true, message: "banner creation successfull" });
+    } catch (error) {
+      console.error("Banner Creation Error:", error);
+      return res
+        .status(500)
+        .json({ success: false, message: "Internal Server Error" });
+    }
+  }
+
+  async getBannner(req: Request, res: Response) {
+    try {
+      const homePageBanner = await generalDao.getHomePageBanner();
+      if (!homePageBanner)
+        return res
+          .status(404)
+          .json({ success: false, message: "No Banner Found " });
+      return res.status(200).json({
+        success: true,
+        message: "Banner Featch successfully",
+        homePageBanner,
+      });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ success: false, message: "Internal Server Error" });
+    }
+  }
+
+  async deleteBanner(req: Request, res: Response) {
+    try {
+      const id = req.params.id;
+      const banner = await generalDao.getHomePageBannerById(id);
+      if (!banner)
+        return res
+          .status(404)
+          .json({ success: false, message: "No banner Found" });
+      const delbanner = await generalDao.deleteHomepageBanner(id);
+      return res
+        .status(200)
+        .json({ success: true, message: "banner delete successfully" });
     } catch (error) {
       return res
         .status(500)

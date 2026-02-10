@@ -18,7 +18,6 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
     description: {
       type: String,
       trim: true,
-      required: true,
     },
 
     content: {

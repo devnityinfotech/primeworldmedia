@@ -6,6 +6,7 @@ export interface IHeroSlides {
   url: string;
   title: string;
   position: number;
+  destination: string;
   label: string;
   status: string;
 }

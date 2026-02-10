@@ -19,6 +19,9 @@ const heroSlideSchema = new Schema<IHeroSlidesDoc>(
       type: Number,
       required: true,
     },
+    destination: {
+      type: String,
+    },
     label: {
       type: String,
       required: true,

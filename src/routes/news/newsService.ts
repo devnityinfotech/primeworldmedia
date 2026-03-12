@@ -97,24 +97,30 @@ class newsService {
 
   async getYourNews(req: Request, res: Response) {
     try {
-      const user = req.user;
-      const account = await AuthDao.findUserById(user);
+      // const user = req.user;
+      // const account = await AuthDao.findUserById(user);
 
-      if (!account)
-        return res.status(404).json({
-          success: false,
-          message: "Magazine not found for this user",
-        });
+      // if (!account)
+      //   return res.status(404).json({
+      //     success: false,
+      //     message: "Magazine not found for this user",
+      //   });
 
-      const news = await NewsDao.getYourNews(user);
+      // const news = await NewsDao.getYourNews(user);
 
-      if (!news || news.length === 0) {
-        return res.status(200).json({
-          success: true,
-          message: "No news found",
-          data: [],
-        });
-      }
+      // if (!news || news.length === 0) {
+      //   return res.status(200).json({
+      //     success: true,
+      //     message: "No news found",
+      //     data: [],
+      //   });
+      // }
+      const news = await NewsDao.getNews();
+      if (!news)
+        return res
+          .status(404)
+          .json({ success: false, message: "No News Found" });
+
       return res.status(200).json({
         success: true,
         message: "News fetched successfully",

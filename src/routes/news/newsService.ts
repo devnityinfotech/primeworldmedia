@@ -137,25 +137,25 @@ class newsService {
 
   async updateNews(req: Request, res: Response) {
     try {
-      const userId = req.user;
+      //const userId = req.user;
       const newsId = req.params.id;
       const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
       };
       const image = files?.image?.[0]?.path;
-      const user = await AuthDao.findUserById(userId);
+      // const user = await AuthDao.findUserById(userId);
       const news = await NewsDao.getNewsById(newsId);
       if (!news)
         return res
           .status(404)
           .json({ success: false, message: "No news Found" });
 
-      if (news.uploadedBy.toString() !== user?._id.toString()) {
-        return res
-          .status(403)
-          .json({ success: false, message: "You are not authorized" });
-      }
+      // if (news.uploadedBy.toString() !== user?._id.toString()) {
+      //   return res
+      //     .status(403)
+      //     .json({ success: false, message: "You are not authorized" });
+      // }
       const updatePayload: any = {};
       if (image) updatePayload.image = image;
       if (data.title) updatePayload.title = data.title;

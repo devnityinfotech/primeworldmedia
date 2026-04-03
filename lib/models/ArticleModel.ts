@@ -72,6 +72,12 @@ const ArticleSchema = new Schema<IArticleDoc>(
   },
 );
 
+ArticleSchema.index({ status: 1, createdAt: -1 }, { name: "article_status_createdAt_idx" });
+ArticleSchema.index(
+  { uploadedBy: 1, status: 1, createdAt: -1 },
+  { name: "article_uploadedBy_status_createdAt_idx" },
+);
+
 export const Article = model<IArticleDoc, IArticleModel>(
   "Article",
   ArticleSchema,

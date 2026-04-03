@@ -70,20 +70,13 @@ class articleService {
      
       
       const ArticleId = req.params.id;
-      const Article = await ArticleDao.getArticleById(ArticleId);
+      const Article = await ArticleDao.getArticleByIdAndIncrementViews(ArticleId);
       if (!Article) {
         return res.status(404).json({
           success: false,
           message: "No Article Found",
         });
       }
-    
-      
-      const currentViews = Article.views ?? 0;
-
-      const updateViews = await ArticleDao.updateArticle(ArticleId, {
-        views: currentViews + 1,
-      });
 
       return res.status(200).json({
         success: true,

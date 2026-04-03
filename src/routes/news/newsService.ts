@@ -68,18 +68,13 @@ class newsService {
   async getMagazineById(req: Request, res: Response) {
     try {
       const newsId = req.params.id;
-      const news = await NewsDao.getNewsById(newsId);
+      const news = await NewsDao.getNewsByIdAndIncrementViews(newsId);
       if (!news) {
         return res.status(404).json({
           success: false,
           message: "No News Found",
         });
       }
-      const currentViews = news.views ?? 0;
-
-      const updateViews = await NewsDao.updateNews(newsId, {
-        views: currentViews + 1,
-      });
 
       return res.status(200).json({
         success: true,

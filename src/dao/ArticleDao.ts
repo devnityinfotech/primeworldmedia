@@ -3,24 +3,43 @@ import { Article } from "../../lib/models/ArticleModel";
 import { TypesObjectId } from "../../lib/schemas";
 
 class ArticleDao {
+  private readonly activeArticlesFilter = { status: Status.ACTIVE };
+
   async createArticle(data: object) {
     return Article.create(data);
   }
 
   async getArticle() {
-    return Article.find({ status: { $ne: Status.ARCHIVED } }).sort({
-      createdAt: -1,
-    });
+    return Article.find(this.activeArticlesFilter)
+      .sort({ createdAt: -1 })
+      .lean();
   }
 
   async getArticleById(id: TypesObjectId | string) {
-    return Article.findOne({ _id: id, status: { $ne: Status.ARCHIVED } });
+    return Article.findOne({
+      _id: id,
+      ...this.activeArticlesFilter,
+    }).lean();
   }
 
   async getYourArticle(id: TypesObjectId | string) {
-    return Article.find({ uploadedBy: id, status: { $ne: Status.ARCHIVED } }).sort(
-      { createdAt: -1 },
-    );
+    return Article.find({
+      uploadedBy: id,
+      ...this.activeArticlesFilter,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+
+  async getArticleByIdAndIncrementViews(id: TypesObjectId | string) {
+    return Article.findOneAndUpdate(
+      {
+        _id: id,
+        ...this.activeArticlesFilter,
+      },
+      { $inc: { views: 1 } },
+      { new: true },
+    ).lean();
   }
 
   async updateArticle(id: TypesObjectId | string, data: object) {

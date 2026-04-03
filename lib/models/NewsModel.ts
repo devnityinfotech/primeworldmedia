@@ -76,4 +76,10 @@ const NewsSchema = new Schema<INewsDoc>(
   },
 );
 
+NewsSchema.index({ status: 1, createdAt: -1 }, { name: "news_status_createdAt_idx" });
+NewsSchema.index(
+  { uploadedBy: 1, status: 1, createdAt: -1 },
+  { name: "news_uploadedBy_status_createdAt_idx" },
+);
+
 export const News = model<INewsDoc, INewsModel>("News", NewsSchema, "news");

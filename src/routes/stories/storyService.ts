@@ -68,7 +68,7 @@ class StoriesService {
   async getMagazineById(req: Request, res: Response) {
     try {
       const StoriesId = req.params.id;
-      const Stories = await StoriesDao.getStoriesById(StoriesId);
+      const Stories = await StoriesDao.getStoriesByIdAndIncrementViews(StoriesId);
       if (!Stories) {
 
         return res.status(404).json({
@@ -77,11 +77,6 @@ class StoriesService {
           
         });
       }
-      const currentViews = Stories.views ?? 0;
-
-      const updateViews = await StoriesDao.updateStories(StoriesId, {
-        views: currentViews + 1,
-      });
 
       return res.status(200).json({
         success: true,

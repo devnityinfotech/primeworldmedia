@@ -78,6 +78,12 @@ const StoriesSchema = new Schema<IStoriesDoc>(
   },
 );
 
+StoriesSchema.index({ status: 1, createdAt: -1 }, { name: "stories_status_createdAt_idx" });
+StoriesSchema.index(
+  { uploadedBy: 1, status: 1, createdAt: -1 },
+  { name: "stories_uploadedBy_status_createdAt_idx" },
+);
+
 export const Stories = model<IStoriesDoc, IStoriesModel>(
   "Stories",
   StoriesSchema,

@@ -3,6 +3,9 @@ import { Magazines } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
 
 class MagazinesDao {
+  private readonly publicListProjection =
+    "-content -uploadedBy -status -updatedAt -__v";
+
   async createMagazine(data: Object) {
     return Magazines.create(data);
   }
@@ -34,6 +37,15 @@ class MagazinesDao {
 
   async getMyMagazineById(id: TypesObjectId | string) {
     return Magazines.findOne({ _id: id, status: { $ne: Status.ARCHIVED } });
+  }
+
+  async getPublicMagazineSummaries() {
+    return Magazines.find({ status: { $ne: Status.ARCHIVED } })
+      .select(this.publicListProjection)
+      .sort({
+        createdAt: -1,
+      })
+      .lean();
   }
 }
 export default new MagazinesDao();

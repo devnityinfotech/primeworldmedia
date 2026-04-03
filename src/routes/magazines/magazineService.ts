@@ -5,6 +5,22 @@ import { Status } from "../../../lib/enums";
 import util from "util";
 import { v2 as cloudinary } from "cloudinary";
 
+const PUBLIC_LIST_DESCRIPTION_LIMIT = 280;
+
+type PublicListItem = {
+  description?: string;
+};
+
+const toPublicListPayload = <T extends PublicListItem>(items: T[]) =>
+  items.map((item) => ({
+    ...item,
+    description:
+      typeof item.description === "string" &&
+      item.description.length > PUBLIC_LIST_DESCRIPTION_LIMIT
+        ? `${item.description.slice(0, PUBLIC_LIST_DESCRIPTION_LIMIT).trimEnd()}...`
+        : item.description,
+  }));
+
 class MagazineService {
   // async createMagazine(req: Request, res: Response) {
   //   try {
@@ -142,7 +158,9 @@ class MagazineService {
 
   async getMagazine(req: Request, res: Response) {
     try {
-      const magazine = await MagazinesDao.getAllMagazine();
+      const magazine = toPublicListPayload(
+        await MagazinesDao.getPublicMagazineSummaries(),
+      );
 
       if (!magazine || magazine.length === 0)
         return res.status(404).json({

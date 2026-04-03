@@ -4,6 +4,7 @@ import { TypesObjectId } from "../../lib/schemas";
 
 class ArticleDao {
   private readonly activeArticlesFilter = { status: Status.ACTIVE };
+  private readonly publicListProjection = "-uploadedBy -status -updatedAt -__v";
 
   async createArticle(data: object) {
     return Article.create(data);
@@ -27,6 +28,13 @@ class ArticleDao {
       uploadedBy: id,
       ...this.activeArticlesFilter,
     })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+
+  async getPublicArticleSummaries() {
+    return Article.find(this.activeArticlesFilter)
+      .select(this.publicListProjection)
       .sort({ createdAt: -1 })
       .lean();
   }

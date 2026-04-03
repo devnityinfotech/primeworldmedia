@@ -2,6 +2,23 @@ import { Request, Response } from "express";
 import AuthDao from "../../dao/AuthDao";
 import NewsDao from "../../dao/NewsDao";
 import { Status } from "../../../lib/enums";
+
+const PUBLIC_LIST_DESCRIPTION_LIMIT = 280;
+
+type PublicListItem = {
+  description?: string;
+};
+
+const toPublicListPayload = <T extends PublicListItem>(items: T[]) =>
+  items.map((item) => ({
+    ...item,
+    description:
+      typeof item.description === "string" &&
+      item.description.length > PUBLIC_LIST_DESCRIPTION_LIMIT
+        ? `${item.description.slice(0, PUBLIC_LIST_DESCRIPTION_LIMIT).trimEnd()}...`
+        : item.description,
+  }));
+
 class newsService {
   async createNews(req: Request, res: Response) {
     try {
@@ -46,7 +63,7 @@ class newsService {
 
   async getAllNews(req: Request, res: Response) {
     try {
-      const data = await NewsDao.getNews();
+      const data = toPublicListPayload(await NewsDao.getPublicNewsSummaries());
       if (!data)
         return res
           .status(404)

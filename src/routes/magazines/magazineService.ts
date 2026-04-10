@@ -4,22 +4,10 @@ import AuthDao from "../../dao/AuthDao";
 import { Status } from "../../../lib/enums";
 import util from "util";
 import { v2 as cloudinary } from "cloudinary";
-
-const PUBLIC_LIST_DESCRIPTION_LIMIT = 280;
-
-type PublicListItem = {
-  description?: string;
-};
-
-const toPublicListPayload = <T extends PublicListItem>(items: T[]) =>
-  items.map((item) => ({
-    ...item,
-    description:
-      typeof item.description === "string" &&
-      item.description.length > PUBLIC_LIST_DESCRIPTION_LIMIT
-        ? `${item.description.slice(0, PUBLIC_LIST_DESCRIPTION_LIMIT).trimEnd()}...`
-        : item.description,
-  }));
+import {
+  toPublicItemPayload,
+  toPublicListPayload,
+} from "../../utils/common";
 
 class MagazineService {
   // async createMagazine(req: Request, res: Response) {
@@ -213,15 +201,6 @@ class MagazineService {
   async getMagazineById(req: Request, res: Response) {
     try {
       const magazineid = req.params.id;
-      const id = req.user;
-
-      const user = await AuthDao.findUserById(id);
-
-      if (!user)
-        return res.status(404).json({
-          success: false,
-          message: "User not found.",
-        });
 
       if (!magazineid)
         return res.status(401).json({
@@ -233,7 +212,7 @@ class MagazineService {
       return res.status(200).json({
         success: true,
         message: "Magazines fetched successfully.",
-        data: magazine,
+        data: toPublicItemPayload(magazine),
       });
     } catch (error) {
       return res.status(500).json({
@@ -295,7 +274,7 @@ class MagazineService {
 
       const magazine = await MagazinesDao.getMagazineById(magazineid);
 
-      if (!magazine?.uploadedBy.equals(id))
+      if (String(magazine?.uploadedBy) !== String(id))
         return res.status(403).json({
           success: false,
           message: "You are not authorized to perform this action.",
@@ -327,23 +306,17 @@ class MagazineService {
   async findMagazineById(req: Request, res: Response) {
     try {
       const id = req.params.id;
-      const magazines = await MagazinesDao.getMagazineById(id);
+      const magazines = await MagazinesDao.getMagazineByIdAndIncrementViews(id);
 
       if (!magazines)
         return res.status(404).json({
           success: false,
           message: "No magazines found.",
         });
-
-      const currentViews = magazines.views ?? 0;
-
-      const updatedMagazine = await MagazinesDao.updateMagazineById(id, {
-        views: currentViews + 1,
-      });
       return res.status(200).json({
         success: true,
         message: "Magazines fetched successfully.",
-        data: magazines,
+        data: toPublicItemPayload(magazines),
       });
     } catch (error) {
       return res.status(500).json({

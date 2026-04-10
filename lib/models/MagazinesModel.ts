@@ -79,6 +79,15 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
   },
 );
 
+MagazineSchema.index(
+  { status: 1, createdAt: -1 },
+  { name: "magazine_status_createdAt_idx" },
+);
+MagazineSchema.index(
+  { uploadedBy: 1, status: 1, createdAt: -1 },
+  { name: "magazine_uploadedBy_status_createdAt_idx" },
+);
+
 export const Magazines = model<IMagazinesDoc, IMagazinesModel>(
   "Magazine",
   MagazineSchema,

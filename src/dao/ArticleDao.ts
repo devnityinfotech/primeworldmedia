@@ -4,7 +4,8 @@ import { TypesObjectId } from "../../lib/schemas";
 
 class ArticleDao {
   private readonly activeArticlesFilter = { status: Status.ACTIVE };
-  private readonly publicListProjection = "-uploadedBy -status -updatedAt -__v";
+  private readonly publicListProjection =
+    "-content -uploadedBy -status -updatedAt -__v";
 
   async createArticle(data: object) {
     return Article.create(data);

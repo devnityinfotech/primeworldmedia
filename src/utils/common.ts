@@ -1,0 +1,46 @@
+const PUBLIC_LIST_DESCRIPTION_LIMIT = 280;
+const CLOUDINARY_UPLOAD_SEGMENT = "/upload/";
+const CLOUDINARY_AUTO_TRANSFORM = "f_auto,q_auto";
+
+type PublicContentItem = {
+  description?: string | null;
+  image?: string | null;
+};
+
+export const optimizeCloudinaryImageUrl = (url?: string | null) => {
+  if (typeof url !== "string" || !url.includes(CLOUDINARY_UPLOAD_SEGMENT)) {
+    return url;
+  }
+
+  const optimizedSegment = `${CLOUDINARY_UPLOAD_SEGMENT}${CLOUDINARY_AUTO_TRANSFORM}/`;
+
+  if (url.includes(optimizedSegment)) {
+    return url;
+  }
+
+  return url.replace(CLOUDINARY_UPLOAD_SEGMENT, optimizedSegment);
+};
+
+export const toPublicListPayload = <T extends PublicContentItem>(items: T[]) =>
+  items.map((item) => ({
+    ...item,
+    image: optimizeCloudinaryImageUrl(item.image),
+    description:
+      typeof item.description === "string" &&
+      item.description.length > PUBLIC_LIST_DESCRIPTION_LIMIT
+        ? `${item.description.slice(0, PUBLIC_LIST_DESCRIPTION_LIMIT).trimEnd()}...`
+        : item.description,
+  }));
+
+export const toPublicItemPayload = <T extends PublicContentItem>(
+  item: T | null | undefined,
+) => {
+  if (!item) {
+    return item;
+  }
+
+  return {
+    ...item,
+    image: optimizeCloudinaryImageUrl(item.image),
+  };
+};

@@ -2,6 +2,10 @@ import { Request, Response } from "express";
 import AuthDao from "../../dao/AuthDao";
 import StoriesDao from "../../dao/StoriesDao";
 import { Status } from "../../../lib/enums";
+import {
+  toPublicItemPayload,
+  toPublicListPayload,
+} from "../../utils/common";
 class StoriesService {
   async createStories(req: Request, res: Response) {
     try {
@@ -46,7 +50,9 @@ class StoriesService {
 
   async getAllStories(req: Request, res: Response) {
     try {
-      const data = await StoriesDao.getStories();
+      const data = toPublicListPayload(
+        await StoriesDao.getPublicStoriesSummaries(),
+      );
       if (!data)
         return res
           .status(404)
@@ -81,7 +87,7 @@ class StoriesService {
       return res.status(200).json({
         success: true,
         message: "Stories Found",
-        Stories,
+        Stories: toPublicItemPayload(Stories),
       });
     } catch (error) {
       return res.status(500).json({

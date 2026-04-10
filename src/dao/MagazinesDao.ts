@@ -3,6 +3,7 @@ import { Magazines } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
 
 class MagazinesDao {
+  private readonly activeMagazineFilter = { status: { $ne: Status.ARCHIVED } };
   private readonly publicListProjection =
     "-content -uploadedBy -status -updatedAt -__v";
 
@@ -11,19 +12,26 @@ class MagazinesDao {
   }
 
   async getAllMagazine() {
-    return Magazines.find({ status: { $ne: Status.ARCHIVED } }).sort({
-      createdAt: -1,
-    });
+    return Magazines.find(this.activeMagazineFilter)
+      .sort({
+        createdAt: -1,
+      })
+      .lean();
   }
   async getMagazineByUser(_id: TypesObjectId) {
     return Magazines.find({
       uploadedBy: _id,
-      status: { $ne: Status.ARCHIVED },
-    }).sort({ createdAt: -1, });
+      ...this.activeMagazineFilter,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
   }
 
   async getMagazineById(id: TypesObjectId | string) {
-    return Magazines.findOne({ _id: id, status: { $ne: "archived" } });
+    return Magazines.findOne({
+      _id: id,
+      ...this.activeMagazineFilter,
+    }).lean();
   }
   async updateMagazineById(id: TypesObjectId | string, data: Object) {
     return Magazines.findOneAndUpdate(
@@ -36,16 +44,30 @@ class MagazinesDao {
   }
 
   async getMyMagazineById(id: TypesObjectId | string) {
-    return Magazines.findOne({ _id: id, status: { $ne: Status.ARCHIVED } });
+    return Magazines.findOne({
+      _id: id,
+      ...this.activeMagazineFilter,
+    }).lean();
   }
 
   async getPublicMagazineSummaries() {
-    return Magazines.find({ status: { $ne: Status.ARCHIVED } })
+    return Magazines.find(this.activeMagazineFilter)
       .select(this.publicListProjection)
       .sort({
         createdAt: -1,
       })
       .lean();
+  }
+
+  async getMagazineByIdAndIncrementViews(id: TypesObjectId | string) {
+    return Magazines.findOneAndUpdate(
+      {
+        _id: id,
+        ...this.activeMagazineFilter,
+      },
+      { $inc: { views: 1 } },
+      { new: true },
+    ).lean();
   }
 }
 export default new MagazinesDao();

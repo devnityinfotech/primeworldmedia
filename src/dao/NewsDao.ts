@@ -12,7 +12,7 @@ class newsDao {
   }
 
   async getNews() {
-    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image').lean();
+    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image category').lean();
   }
 
   async getNewsById(id: TypesObjectId | string) {

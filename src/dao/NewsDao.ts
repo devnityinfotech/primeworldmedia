@@ -27,7 +27,7 @@ class newsDao {
       uploadedBy: id,
       ...this.activeNewsFilter,
     })
-      .select("title image")
+      .select("title image category")
       .sort({ createdAt: -1 })
       .lean();
   }
@@ -35,7 +35,7 @@ class newsDao {
   async getPublicNewsSummaries() {
     return News.find(this.activeNewsFilter)
       .select(this.publicListProjection)
-      .select('title image')
+      .select('title image category')
       .sort({ createdAt: -1 })
       .lean();
   }

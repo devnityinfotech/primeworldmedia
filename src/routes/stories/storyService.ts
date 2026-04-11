@@ -50,9 +50,8 @@ class StoriesService {
 
   async getAllStories(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(
-        await StoriesDao.getPublicStoriesSummaries(),
-      );
+      const data = 
+        await StoriesDao.getStories()
       if (!data)
         return res
           .status(404)

@@ -51,9 +51,8 @@ class articleService {
 
   async getAllArticle(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(
-        await ArticleDao.getPublicArticleSummaries(),
-      );
+      const data =
+        await ArticleDao.getArticle()
       if (!data)
         return res
           .status(404)

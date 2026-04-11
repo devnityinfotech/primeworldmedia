@@ -3,6 +3,8 @@ import AuthDao from "../../dao/AuthDao";
 import ArticleDao from "../../dao/ArticleDao";
 import { Status } from "../../../lib/enums";
 import {
+  getPaginationMeta,
+  getPaginationParams,
   toPublicItemPayload,
   toPublicListPayload,
 } from "../../utils/common";
@@ -51,18 +53,16 @@ class articleService {
 
   async getAllArticle(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(
-        await ArticleDao.getPublicArticleSummaries(),
-      );
-      if (!data)
-        return res
-          .status(404)
-          .json({ success: false, message: "No Article Found" });
+      const paginationParams = getPaginationParams(req.query);
+      const { items, totalItems } =
+        await ArticleDao.getPublicArticleSummaries(paginationParams);
+      const data = toPublicListPayload(items);
 
       return res.status(200).json({
         success: true,
         message: "Article fetched successfully.",
         data: data,
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({
@@ -110,9 +110,10 @@ class articleService {
           message: "Magazine not found for this user",
         });
 
-      const Article = await ArticleDao.getYourArticle(user);
+      const paginationParams = getPaginationParams(req.query);
+      const { items: Article, totalItems } = await ArticleDao.getYourArticle(user, paginationParams);
 
-      if (!Article || Article.length === 0) {
+      if (!Article) {
         return res.status(200).json({
           success: true,
           message: "No Article found",
@@ -123,6 +124,7 @@ class articleService {
         success: true,
         message: "Article fetched successfully",
         data: Article || [],
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({

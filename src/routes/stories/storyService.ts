@@ -3,6 +3,8 @@ import AuthDao from "../../dao/AuthDao";
 import StoriesDao from "../../dao/StoriesDao";
 import { Status } from "../../../lib/enums";
 import {
+  getPaginationMeta,
+  getPaginationParams,
   toPublicItemPayload,
   toPublicListPayload,
 } from "../../utils/common";
@@ -50,18 +52,16 @@ class StoriesService {
 
   async getAllStories(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(
-        await StoriesDao.getPublicStoriesSummaries(),
-      );
-      if (!data)
-        return res
-          .status(404)
-          .json({ success: false, message: "No Stories Found" });
+      const paginationParams = getPaginationParams(req.query);
+      const { items, totalItems } =
+        await StoriesDao.getPublicStoriesSummaries(paginationParams);
+      const data = toPublicListPayload(items);
 
       return res.status(200).json({
         success: true,
         message: "Stories fetched successfully.",
         data: data,
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({
@@ -109,9 +109,10 @@ class StoriesService {
           message: "Magazine not found for this user",
         });
 
-      const Stories = await StoriesDao.getYourStories(user);
+      const paginationParams = getPaginationParams(req.query);
+      const { items: Stories, totalItems } = await StoriesDao.getYourStories(user, paginationParams);
 
-      if (!Stories || Stories.length === 0) {
+      if (!Stories) {
         return res.status(200).json({
           success: true,
           message: "No Stories found",
@@ -122,6 +123,7 @@ class StoriesService {
         success: true,
         message: "Stories fetched successfully",
         data: Stories || [],
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({

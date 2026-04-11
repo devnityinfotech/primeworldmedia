@@ -1,6 +1,7 @@
 import { Status } from "../../lib/enums";
 import { News } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
+import type { PaginationParams } from "../utils/common";
 
 class newsDao {
   private readonly activeNewsFilter = { status: Status.ACTIVE };
@@ -22,20 +23,26 @@ class newsDao {
     }).lean();
   }
 
-  async getYourNews(id: TypesObjectId | string) {
-    return News.find({
-      uploadedBy: id,
-      ...this.activeNewsFilter,
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+  async getYourNews(id: TypesObjectId | string, { skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      News.find({ uploadedBy: id, ...this.activeNewsFilter }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      News.countDocuments({ uploadedBy: id, ...this.activeNewsFilter })
+    ]);
+    return { items, totalItems };
   }
 
-  async getPublicNewsSummaries() {
-    return News.find(this.activeNewsFilter)
-      .select(this.publicListProjection)
-      .sort({ createdAt: -1 })
-      .lean();
+  async getPublicNewsSummaries({ skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      News.find(this.activeNewsFilter)
+        .select(this.publicListProjection)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      News.countDocuments(this.activeNewsFilter),
+    ]);
+
+    return { items, totalItems };
   }
 
   async getNewsByIdAndIncrementViews(id: TypesObjectId | string) {

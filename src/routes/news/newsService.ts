@@ -3,6 +3,8 @@ import AuthDao from "../../dao/AuthDao";
 import NewsDao from "../../dao/NewsDao";
 import { Status } from "../../../lib/enums";
 import {
+  getPaginationMeta,
+  getPaginationParams,
   toPublicItemPayload,
   toPublicListPayload,
 } from "../../utils/common";
@@ -51,16 +53,16 @@ class newsService {
 
   async getAllNews(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(await NewsDao.getPublicNewsSummaries());
-      if (!data)
-        return res
-          .status(404)
-          .json({ success: false, message: "No News Found" });
+      const paginationParams = getPaginationParams(req.query);
+      const { items, totalItems } =
+        await NewsDao.getPublicNewsSummaries(paginationParams);
+      const data = toPublicListPayload(items);
 
       return res.status(200).json({
         success: true,
         message: "News fetched successfully.",
         data: data,
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({
@@ -97,25 +99,11 @@ class newsService {
 
   async getYourNews(req: Request, res: Response) {
     try {
-      // const user = req.user;
-      // const account = await AuthDao.findUserById(user);
-
-      // if (!account)
-      //   return res.status(404).json({
-      //     success: false,
-      //     message: "Magazine not found for this user",
-      //   });
-
-      // const news = await NewsDao.getYourNews(user);
-
-      // if (!news || news.length === 0) {
-      //   return res.status(200).json({
-      //     success: true,
-      //     message: "No news found",
-      //     data: [],
-      //   });
-      // }
-      const news = await NewsDao.getNews();
+      const user = req.user;
+      const account = await AuthDao.findUserById(user);
+      if (!account) return res.status(401).json({ success: false, message: 'Unauthorized' });
+      const paginationParams = getPaginationParams(req.query);
+      const { items: news, totalItems } = await NewsDao.getYourNews(user, paginationParams);
       if (!news)
         return res
           .status(404)
@@ -125,6 +113,7 @@ class newsService {
         success: true,
         message: "News fetched successfully",
         data: news || [],
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({

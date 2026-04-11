@@ -5,6 +5,8 @@ import { Status } from "../../../lib/enums";
 import util from "util";
 import { v2 as cloudinary } from "cloudinary";
 import {
+  getPaginationMeta,
+  getPaginationParams,
   toPublicItemPayload,
   toPublicListPayload,
 } from "../../utils/common";
@@ -146,20 +148,16 @@ class MagazineService {
 
   async getMagazine(req: Request, res: Response) {
     try {
-      const magazine = toPublicListPayload(
-        await MagazinesDao.getPublicMagazineSummaries(),
-      );
-
-      if (!magazine || magazine.length === 0)
-        return res.status(404).json({
-          success: false,
-          message: "No magazines found.",
-        });
+      const paginationParams = getPaginationParams(req.query);
+      const { items, totalItems } =
+        await MagazinesDao.getPublicMagazineSummaries(paginationParams);
+      const magazine = toPublicListPayload(items);
 
       return res.status(200).json({
         success: true,
         message: "Magazines fetched successfully.",
         data: magazine,
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({
@@ -177,9 +175,10 @@ class MagazineService {
           message: "Unauthorized access. Please login again.",
         });
 
-      const magazines = await MagazinesDao.getMagazineByUser(id);
+      const paginationParams = getPaginationParams(req.query);
+      const { items, totalItems } = await MagazinesDao.getMagazineByUser(id, paginationParams);
 
-      if (!magazines)
+      if (!items)
         return res.status(404).json({
           success: false,
           message: "No magazines found.",
@@ -188,7 +187,8 @@ class MagazineService {
       return res.status(200).json({
         success: true,
         message: "Magazines fetched successfully.",
-        posts: magazines,
+        posts: items,
+        pagination: getPaginationMeta(paginationParams, totalItems),
       });
     } catch (error) {
       return res.status(500).json({

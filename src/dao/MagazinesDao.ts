@@ -1,6 +1,7 @@
 import { Status } from "../../lib/enums";
 import { Magazines } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
+import type { PaginationParams } from "../utils/common";
 
 class MagazinesDao {
   private readonly activeMagazineFilter = { status: { $ne: Status.ARCHIVED } };
@@ -18,13 +19,22 @@ class MagazinesDao {
       })
       .lean();
   }
-  async getMagazineByUser(_id: TypesObjectId) {
-    return Magazines.find({
-      uploadedBy: _id,
-      ...this.activeMagazineFilter,
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+  async getMagazineByUser(_id: TypesObjectId, { skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Magazines.find({
+        uploadedBy: _id,
+        ...this.activeMagazineFilter,
+      })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Magazines.countDocuments({
+        uploadedBy: _id,
+        ...this.activeMagazineFilter,
+      }),
+    ]);
+    return { items, totalItems };
   }
 
   async getMagazineById(id: TypesObjectId | string) {
@@ -50,13 +60,20 @@ class MagazinesDao {
     }).lean();
   }
 
-  async getPublicMagazineSummaries() {
-    return Magazines.find(this.activeMagazineFilter)
-      .select(this.publicListProjection)
-      .sort({
-        createdAt: -1,
-      })
-      .lean();
+  async getPublicMagazineSummaries({ skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Magazines.find(this.activeMagazineFilter)
+        .select(this.publicListProjection)
+        .sort({
+          createdAt: -1,
+        })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Magazines.countDocuments(this.activeMagazineFilter),
+    ]);
+
+    return { items, totalItems };
   }
 
   async getMagazineByIdAndIncrementViews(id: TypesObjectId | string) {

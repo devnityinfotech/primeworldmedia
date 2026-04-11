@@ -1,6 +1,7 @@
 import { Status } from "../../lib/enums";
 import { Stories } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
+import type { PaginationParams } from "../utils/common";
 
 class StoriesDao {
   private readonly activeStoriesFilter = { status: Status.ACTIVE };
@@ -22,20 +23,26 @@ class StoriesDao {
     }).lean();
   }
 
-  async getYourStories(id: TypesObjectId | string) {
-    return Stories.find({
-      uploadedBy: id,
-      ...this.activeStoriesFilter,
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+  async getYourStories(id: TypesObjectId | string, { skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Stories.find({ uploadedBy: id, ...this.activeStoriesFilter }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Stories.countDocuments({ uploadedBy: id, ...this.activeStoriesFilter })
+    ]);
+    return { items, totalItems };
   }
 
-  async getPublicStoriesSummaries() {
-    return Stories.find(this.activeStoriesFilter)
-      .select(this.publicListProjection)
-      .sort({ createdAt: -1 })
-      .lean();
+  async getPublicStoriesSummaries({ skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Stories.find(this.activeStoriesFilter)
+        .select(this.publicListProjection)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Stories.countDocuments(this.activeStoriesFilter),
+    ]);
+
+    return { items, totalItems };
   }
 
   async getStoriesByIdAndIncrementViews(id: TypesObjectId | string) {

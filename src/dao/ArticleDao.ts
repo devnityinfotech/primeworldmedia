@@ -1,6 +1,7 @@
 import { Status } from "../../lib/enums";
 import { Article } from "../../lib/models/ArticleModel";
 import { TypesObjectId } from "../../lib/schemas";
+import type { PaginationParams } from "../utils/common";
 
 class ArticleDao {
   private readonly activeArticlesFilter = { status: Status.ACTIVE };
@@ -24,20 +25,26 @@ class ArticleDao {
     }).lean();
   }
 
-  async getYourArticle(id: TypesObjectId | string) {
-    return Article.find({
-      uploadedBy: id,
-      ...this.activeArticlesFilter,
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+  async getYourArticle(id: TypesObjectId | string, { skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Article.find({ uploadedBy: id, ...this.activeArticlesFilter }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Article.countDocuments({ uploadedBy: id, ...this.activeArticlesFilter })
+    ]);
+    return { items, totalItems };
   }
 
-  async getPublicArticleSummaries() {
-    return Article.find(this.activeArticlesFilter)
-      .select(this.publicListProjection)
-      .sort({ createdAt: -1 })
-      .lean();
+  async getPublicArticleSummaries({ skip, limit }: PaginationParams) {
+    const [items, totalItems] = await Promise.all([
+      Article.find(this.activeArticlesFilter)
+        .select(this.publicListProjection)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Article.countDocuments(this.activeArticlesFilter),
+    ]);
+
+    return { items, totalItems };
   }
 
   async getArticleByIdAndIncrementViews(id: TypesObjectId | string) {

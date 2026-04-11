@@ -51,7 +51,7 @@ class newsService {
 
   async getAllNews(req: Request, res: Response) {
     try {
-      const data = toPublicListPayload(await NewsDao.getPublicNewsSummaries());
+      const data = await NewsDao.getNews();
       if (!data)
         return res
           .status(404)

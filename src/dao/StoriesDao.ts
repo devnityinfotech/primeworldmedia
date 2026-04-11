@@ -12,7 +12,10 @@ class StoriesDao {
   }
 
   async getStories() {
-    return Stories.find(this.activeStoriesFilter).sort({ createdAt: -1 }).lean();
+    return Stories.find(this.activeStoriesFilter)
+      .sort({ createdAt: -1 })
+      .select('title image')
+      .lean();
   }
 
   async getStoriesById(id: TypesObjectId | string) {
@@ -27,6 +30,7 @@ class StoriesDao {
       uploadedBy: id,
       ...this.activeStoriesFilter,
     })
+      .select("title image")
       .sort({ createdAt: -1 })
       .lean();
   }
@@ -34,6 +38,7 @@ class StoriesDao {
   async getPublicStoriesSummaries() {
     return Stories.find(this.activeStoriesFilter)
       .select(this.publicListProjection)
+      .select('title image')
       .sort({ createdAt: -1 })
       .lean();
   }

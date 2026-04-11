@@ -14,6 +14,7 @@ class ArticleDao {
   async getArticle() {
     return Article.find(this.activeArticlesFilter)
       .sort({ createdAt: -1 })
+      .select('title image')
       .lean();
   }
 
@@ -30,6 +31,7 @@ class ArticleDao {
       ...this.activeArticlesFilter,
     })
       .sort({ createdAt: -1 })
+      .select('title image')
       .lean();
   }
 

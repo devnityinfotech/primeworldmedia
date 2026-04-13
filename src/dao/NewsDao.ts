@@ -12,7 +12,7 @@ class newsDao {
   }
 
   async getNews() {
-    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image category').lean();
+    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image category date').lean();
   }
 
   async getNewsById(id: TypesObjectId | string) {
@@ -27,7 +27,7 @@ class newsDao {
       uploadedBy: id,
       ...this.activeNewsFilter,
     })
-      .select("title image category")
+      .select("title image category date")
       .sort({ createdAt: -1 })
       .lean();
   }
@@ -35,7 +35,7 @@ class newsDao {
   async getPublicNewsSummaries() {
     return News.find(this.activeNewsFilter)
       .select(this.publicListProjection)
-      .select('title image category')
+      .select('title image category date')
       .sort({ createdAt: -1 })
       .lean();
   }

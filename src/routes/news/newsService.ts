@@ -2,10 +2,7 @@ import { Request, Response } from "express";
 import AuthDao from "../../dao/AuthDao";
 import NewsDao from "../../dao/NewsDao";
 import { Status } from "../../../lib/enums";
-import {
-  toPublicItemPayload,
-  toPublicListPayload,
-} from "../../utils/common";
+import { toPublicItemPayload, toPublicListPayload } from "../../utils/common";
 
 class newsService {
   async createNews(req: Request, res: Response) {
@@ -157,8 +154,10 @@ class newsService {
       //     .json({ success: false, message: "You are not authorized" });
       // }
       const updatePayload: any = {};
+
       if (image) updatePayload.image = image;
       if (data.title) updatePayload.title = data.title;
+      if (data.date) updatePayload.date = data.date;
       if (data.description) updatePayload.description = data.description;
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;

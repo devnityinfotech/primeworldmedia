@@ -48,3 +48,8 @@ export const uploadNewsImage = multer({
   storage: storage,
   limits: { fileSize: 50 * 1024 * 1024, fieldSize: 10 * 1024 * 1024 },
 }).fields([{ name: "image", maxCount: 1 }]);
+
+export const uploadCompanyLogo = multer({
+  storage: storage,
+  limits: { fileSize: 50 * 1024 * 1024, fieldSize: 10 * 1024 * 1024 },
+}).fields([{ name: "logo", maxCount: 1 }]);

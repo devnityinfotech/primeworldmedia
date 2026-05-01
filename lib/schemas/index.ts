@@ -10,3 +10,4 @@ export * from "./News.Schema";
 export * from "./Article.Schema";
 export * from "./Stroies.schema";
 export * from "./BoardMembers.Schema";
+export * from "./Company.Schema";

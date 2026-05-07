@@ -12,7 +12,7 @@ class newsDao {
   }
 
   async getNews() {
-    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image category date').lean();
+    return News.find(this.activeNewsFilter).sort({ createdAt: -1 }).select('title image category date updatedAt').lean();
   }
 
   async getNewsById(id: TypesObjectId | string) {
@@ -27,7 +27,7 @@ class newsDao {
       uploadedBy: id,
       ...this.activeNewsFilter,
     })
-      .select("title image category date")
+      .select("title image category date updatedAt")
       .sort({ createdAt: -1 })
       .lean();
   }

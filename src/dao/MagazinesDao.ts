@@ -66,7 +66,7 @@ class MagazinesDao {
         ...this.activeMagazineFilter,
       },
       { $inc: { views: 1 } },
-      { new: true },
+      { new: true, timestamps: false },
     ).lean();
   }
 }

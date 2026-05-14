@@ -49,7 +49,7 @@ class ArticleDao {
         ...this.activeArticlesFilter,
       },
       { $inc: { views: 1 } },
-      { new: true },
+      { new: true, timestamps: false },
     ).lean();
   }
 

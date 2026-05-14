@@ -47,7 +47,7 @@ class newsDao {
         ...this.activeNewsFilter,
       },
       { $inc: { views: 1 } },
-      { new: true },
+      { new: true, timestamps: false },
     ).lean();
   }
 

@@ -50,7 +50,7 @@ class StoriesDao {
         ...this.activeStoriesFilter,
       },
       { $inc: { views: 1 } },
-      { new: true },
+      { new: true, timestamps: false },
     ).lean();
   }
 

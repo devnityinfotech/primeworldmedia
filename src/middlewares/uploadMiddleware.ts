@@ -1,6 +1,8 @@
 import { v2 as cloudinary } from "cloudinary";
-import { CloudinaryStorage } from "multer-storage-cloudinary";
+import type { UploadApiOptions, UploadApiResponse } from "cloudinary";
+import type { Request } from "express";
 import multer from "multer";
+import type { StorageEngine } from "multer";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -12,29 +14,58 @@ cloudinary.config({
   secure: true,
 });
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
+class CloudinaryStorage implements StorageEngine {
+  _handleFile(
+    _req: Request,
+    file: Express.Multer.File,
+    cb: (error?: any, info?: Partial<Express.Multer.File>) => void,
+  ): void {
     const isPDF = file.mimetype === "application/pdf";
+    const cleanName = file.originalname.replace(/\.[^/.]+$/, "");
+    const uploadOptions: UploadApiOptions = isPDF
+      ? {
+          upload_preset: "ml_default",
+          folder: "magazines/pdfs",
+          resource_type: "raw",
+          public_id: cleanName,
+          type: "upload",
+          format: "pdf",
+        }
+      : {
+          upload_preset: "ml_default",
+          folder: "magazines/images",
+          resource_type: "image",
+        };
 
-    if (isPDF) {
-      const cleanName = file.originalname.replace(/\.[^/.]+$/, "");
-      return {
-        upload_preset: "ml_default",
-        folder: "magazines/pdfs",
-        resource_type: "raw",
-        public_id: `${cleanName}.pdf`,
-        type: "upload",
-      };
-    }
+    const uploadStream = cloudinary.uploader.upload_stream(
+      uploadOptions,
+      (error, result?: UploadApiResponse) => {
+        if (error || !result) {
+          cb(error || new Error("Cloudinary upload failed"));
+          return;
+        }
 
-    return {
-      upload_preset: "ml_default",
-      folder: "magazines/images",
-      resource_type: "image",
-    };
-  },
-});
+        cb(null, {
+          filename: result.public_id,
+          path: result.secure_url,
+          size: result.bytes,
+        });
+      },
+    );
+
+    file.stream.pipe(uploadStream);
+  }
+
+  _removeFile(
+    _req: Request,
+    _file: Express.Multer.File,
+    cb: (error: Error | null) => void,
+  ): void {
+    cb(null);
+  }
+}
+
+const storage = new CloudinaryStorage();
 
 export const uploadMagazineFiles = multer({
   storage: storage,

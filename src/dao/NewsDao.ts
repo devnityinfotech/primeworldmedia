@@ -14,7 +14,7 @@ class newsDao {
   async getNews() {
     return News.find(this.activeNewsFilter)
       .sort({ createdAt: -1 })
-      .select('title image category date updatedAt slug metaTitle')
+      .select("title image category date updatedAt slug metaTitle")
       .lean();
   }
 
@@ -25,7 +25,9 @@ class newsDao {
       ...query,
       ...this.activeNewsFilter,
     })
-      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')
+      .select(
+        "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex",
+      )
       .lean();
   }
 
@@ -42,7 +44,7 @@ class newsDao {
   async getPublicNewsSummaries() {
     return News.find(this.activeNewsFilter)
       .select(this.publicListProjection)
-      .select('title image category date slug metaTitle')
+      .select("title image category date slug metaTitle")
       .sort({ createdAt: -1 })
       .lean();
   }
@@ -55,11 +57,9 @@ class newsDao {
         ...query,
         ...this.activeNewsFilter,
       },
-    
+
       { new: true, timestamps: false },
-    )
-      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')
-      .lean();
+    ).lean();
   }
 
   async updateNews(id: TypesObjectId | string, data: object) {

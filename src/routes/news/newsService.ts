@@ -32,6 +32,12 @@ class newsService {
         uploadedBy: user,
         image: image,
         author: account.name,
+        slug: data.slug,
+        metaTitle: data.metaTitle || data.title,
+        metaDescription: data.metaDescription || data.description,
+        metaKeywords: data.metaKeywords || [],
+        canonicalUrl: data.canonicalUrl,
+        noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
       return res.status(201).json({
         success: true,
@@ -70,7 +76,7 @@ class newsService {
   async getMagazineById(req: Request, res: Response) {
     try {
       const newsId = req.params.id;
-      const news = await NewsDao.getNewsByIdAndIncrementViews(newsId);
+     const news = await NewsDao.getNewsByIdAndIncrementViews(newsId);
       if (!news) {
         return res.status(404).json({
           success: false,
@@ -161,6 +167,18 @@ class newsService {
       if (data.description) updatePayload.description = data.description;
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;
+
+      let finalSlug = data.slug || news.slug;
+      if (!finalSlug && (data.title || news.title)) {
+        finalSlug = await NewsDao.generateUniqueSlug(data.title || news.title, news._id);
+      }
+      updatePayload.slug = finalSlug;
+      updatePayload.metaTitle = data.metaTitle || data.title || news.metaTitle || news.title;
+      updatePayload.metaDescription = data.metaDescription || data.description || news.metaDescription || news.description;
+      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : news.canonicalUrl;
+      updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
+
       const updateNews = await NewsDao.updateNews(newsId, updatePayload);
       if (!updateNews)
         return res.status(404).json({

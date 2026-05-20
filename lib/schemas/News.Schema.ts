@@ -1,5 +1,5 @@
-import { Model } from "mongoose";
-import { IMagazines, TypesObjectId } from ".";
+import { Model, Document } from "mongoose";
+import { TypesObjectId } from ".";
 
 export interface INews {
   id: TypesObjectId;
@@ -16,9 +16,15 @@ export interface INews {
   likes?: number;
   comments?: number;
   authorAvatar?: string;
+  slug: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string[];
+  canonicalUrl?: string;
+  noIndex?: boolean;
 }
 
-export interface INewsDoc extends IMagazines, Document {
+export interface INewsDoc extends INews, Document {
   _id: TypesObjectId;
   createdAt: Date;
   updatedAt: Date;

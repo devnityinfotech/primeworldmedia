@@ -34,6 +34,12 @@ class StoriesService {
         uploadedBy: user,
         image: image,
         author: account.name,
+        slug: data.slug,
+        metaTitle: data.metaTitle || data.title,
+        metaDescription: data.metaDescription || data.description,
+        metaKeywords: data.metaKeywords || [],
+        canonicalUrl: data.canonicalUrl,
+        noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
       return res.status(201).json({
         success: true,
@@ -159,6 +165,17 @@ class StoriesService {
       if (data.description) updatePayload.description = data.description;
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;
+
+      let finalSlug = data.slug || Stories.slug;
+      if (!finalSlug && (data.title || Stories.title)) {
+        finalSlug = await StoriesDao.generateUniqueSlug(data.title || Stories.title, Stories._id);
+      }
+      updatePayload.slug = finalSlug;
+      updatePayload.metaTitle = data.metaTitle || data.title || Stories.metaTitle || Stories.title;
+      updatePayload.metaDescription = data.metaDescription || data.description || Stories.metaDescription || Stories.description;
+      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : Stories.canonicalUrl;
+      updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
 
       const updateStories = await StoriesDao.updateStories(StoriesId, updatePayload);
       if (!updateStories)

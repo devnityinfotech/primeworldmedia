@@ -1,5 +1,5 @@
-import { Model } from "mongoose";
-import { IMagazines, TypesObjectId } from ".";
+import { Model, Document } from "mongoose";
+import { TypesObjectId } from ".";
 
 export interface IStories {
   id: TypesObjectId;
@@ -16,9 +16,15 @@ export interface IStories {
   likes?: number;
   comments?: number;
   authorAvatar?: string;
+  slug: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string[];
+  canonicalUrl?: string;
+  noIndex?: boolean;
 }
 
-export interface IStoriesDoc extends IMagazines, Document {
+export interface IStoriesDoc extends IStories, Document {
   _id: TypesObjectId;
   createdAt: Date;
   updatedAt: Date;

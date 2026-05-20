@@ -35,6 +35,12 @@ class articleService {
         uploadedBy: user,
         image: image,
         author: account.name,
+        slug: data.slug,
+        metaTitle: data.metaTitle || data.title,
+        metaDescription: data.metaDescription || data.description,
+        metaKeywords: data.metaKeywords || [],
+        canonicalUrl: data.canonicalUrl,
+        noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
       return res.status(201).json({
         success: true,
@@ -160,6 +166,17 @@ class articleService {
       if (data.description) updatePayload.description = data.description;
       if (data.content) updatePayload.content = data.content;
       if (data.category) updatePayload.category = data.category;
+
+      let finalSlug = data.slug || Article.slug;
+      if (!finalSlug && (data.title || Article.title)) {
+        finalSlug = await ArticleDao.generateUniqueSlug(data.title || Article.title, Article._id);
+      }
+      updatePayload.slug = finalSlug;
+      updatePayload.metaTitle = data.metaTitle || data.title || Article.metaTitle || Article.title;
+      updatePayload.metaDescription = data.metaDescription || data.description || Article.metaDescription || Article.description;
+      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : Article.canonicalUrl;
+      updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
 
       const updateArticle = await ArticleDao.updateArticle(ArticleId, updatePayload);
       if (!updateArticle)

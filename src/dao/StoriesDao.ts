@@ -50,12 +50,12 @@ class StoriesDao {
   async getStoriesByIdAndIncrementViews(id: TypesObjectId | string) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
     const query: any = isId ? { _id: id } : { slug: String(id) };
-    return Stories.findOne(
+    return Stories.findOneAndUpdate(
       {
         ...query,
         ...this.activeStoriesFilter,
       },
-     
+      { $inc: { views: 1 } },
       { new: true, timestamps: false },
     )
       .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')

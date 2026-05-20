@@ -52,12 +52,12 @@ class ArticleDao {
   async getArticleByIdAndIncrementViews(id: TypesObjectId | string) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
     const query: any = isId ? { _id: id } : { slug: String(id) };
-    return Article.findOne(
+    return Article.findOneAndUpdate(
       {
         ...query,
         ...this.activeArticlesFilter,
       },
-
+      { $inc: { views: 1 } },
       { new: true, timestamps: false },
     )
       .select(

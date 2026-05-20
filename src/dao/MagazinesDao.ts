@@ -39,7 +39,7 @@ class MagazinesDao {
       {
         $set: data,
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 
@@ -66,7 +66,7 @@ class MagazinesDao {
         ...this.activeMagazineFilter,
       },
       { $inc: { views: 1 } },
-      { new: true, timestamps: false },
+      { returnDocument: 'after', timestamps: false },
     ).lean();
   }
 }

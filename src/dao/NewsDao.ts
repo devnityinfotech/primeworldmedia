@@ -52,20 +52,20 @@ class newsDao {
   async getNewsByIdAndIncrementViews(id: TypesObjectId | string) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
     const query: any = isId ? { _id: id } : { slug: String(id) };
-    return News.findOne(
+    return News.findOneAndUpdate(
       {
         ...query,
         ...this.activeNewsFilter,
       },
-
-      { new: true, timestamps: false },
+      { $inc: { views: 1 } },
+      { returnDocument: 'after', timestamps: false },
     ).lean();
   }
 
   async updateNews(id: TypesObjectId | string, data: object) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
     const query: any = isId ? { _id: id } : { slug: String(id) };
-    return News.findOneAndUpdate(query, { $set: data }, { new: true }).lean();
+    return News.findOneAndUpdate(query, { $set: data }, { returnDocument: 'after' }).lean();
   }
 
   async generateUniqueSlug(title: string, excludeId?: TypesObjectId | string) {

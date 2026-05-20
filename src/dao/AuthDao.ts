@@ -22,7 +22,7 @@ class AuthDao {
           lockUntil,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
   async updateAttempt(userId: TypesObjectId, updateAttempt: number) {
@@ -39,7 +39,7 @@ class AuthDao {
       {
         $set: data,
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
   async updateUserByemail(email: string, data: Object) {
@@ -48,7 +48,7 @@ class AuthDao {
       {
         $set: data,
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 

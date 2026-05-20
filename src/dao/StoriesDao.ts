@@ -56,7 +56,7 @@ class StoriesDao {
         ...this.activeStoriesFilter,
       },
       { $inc: { views: 1 } },
-      { new: true, timestamps: false },
+      { returnDocument: 'after', timestamps: false },
     )
       .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')
       .lean();
@@ -65,7 +65,7 @@ class StoriesDao {
   async updateStories(id: TypesObjectId | string, data: object) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
     const query: any = isId ? { _id: id } : { slug: String(id) };
-    return Stories.findOneAndUpdate(query, { $set: data }, { new: true }).lean();
+    return Stories.findOneAndUpdate(query, { $set: data }, { returnDocument: 'after' }).lean();
   }
 
   async generateUniqueSlug(title: string, excludeId?: TypesObjectId | string) {

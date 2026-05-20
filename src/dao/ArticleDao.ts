@@ -58,7 +58,7 @@ class ArticleDao {
         ...this.activeArticlesFilter,
       },
       { $inc: { views: 1 } },
-      { new: true, timestamps: false },
+      { returnDocument: 'after', timestamps: false },
     )
       .select(
         "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex",
@@ -72,7 +72,7 @@ class ArticleDao {
     return Article.findOneAndUpdate(
       query,
       { $set: data },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
   }
 

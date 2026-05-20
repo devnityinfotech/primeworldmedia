@@ -74,7 +74,7 @@ class BoardMemberDao {
     return BoardMember.findOneAndUpdate(
       { _id: id },
       { $set: data },
-      { new: true },
+      { returnDocument: 'after' },
     );
   }
 

@@ -47,7 +47,7 @@ class CompanyDao {
   }
 
   async updateCompany(id: TypesObjectId | string, data: object) {
-    return Company.findOneAndUpdate({ _id: id }, { $set: data }, { new: true });
+    return Company.findOneAndUpdate({ _id: id }, { $set: data }, { returnDocument: 'after' });
   }
 }
 

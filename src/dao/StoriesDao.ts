@@ -25,7 +25,7 @@ class StoriesDao {
       ...query,
       ...this.activeStoriesFilter,
     })
-      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')
+      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex createdAt updatedAt')
       .lean();
   }
 
@@ -58,7 +58,7 @@ class StoriesDao {
       { $inc: { views: 1 } },
       { returnDocument: 'after', timestamps: false },
     )
-      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex')
+      .select('uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex createdAt updatedAt')
       .lean();
   }
 

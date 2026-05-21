@@ -19,6 +19,10 @@ const ArticleSchema = new Schema<IArticleDoc>(
       trim: true,
       required: true,
     },
+    content: {
+      type: String,
+      trim: true,
+    },
     image: {
       type: String,
     },

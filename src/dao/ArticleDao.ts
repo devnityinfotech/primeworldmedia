@@ -26,7 +26,7 @@ class ArticleDao {
       ...this.activeArticlesFilter,
     })
       .select(
-        "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex",
+        "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex createdAt updatedAt",
       )
       .lean();
   }
@@ -61,7 +61,7 @@ class ArticleDao {
       { returnDocument: 'after', timestamps: false },
     )
       .select(
-        "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex",
+        "uploadedBy title description content image category date author status views likes comments authorAvatar slug metaTitle metaDescription metaKeywords canonicalUrl noIndex createdAt updatedAt",
       )
       .lean();
   }

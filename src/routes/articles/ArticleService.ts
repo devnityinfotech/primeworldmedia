@@ -3,8 +3,10 @@ import AuthDao from "../../dao/AuthDao";
 import ArticleDao from "../../dao/ArticleDao";
 import { Status } from "../../../lib/enums";
 import {
+  normalizeMetaKeywords,
   toPublicItemPayload,
   toPublicListPayload,
+  truncateText,
 } from "../../utils/common";
 
 class articleService {
@@ -36,9 +38,12 @@ class articleService {
         image: image,
         author: account.name,
         slug: data.slug,
-        metaTitle: data.metaTitle || data.title,
-        metaDescription: data.metaDescription || data.description,
-        metaKeywords: data.metaKeywords || [],
+        metaTitle: truncateText(data.metaTitle || data.title, 60),
+        metaDescription: truncateText(
+          data.metaDescription || data.description,
+          160,
+        ),
+        metaKeywords: normalizeMetaKeywords(data.metaKeywords),
         canonicalUrl: data.canonicalUrl,
         noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
@@ -47,7 +52,15 @@ class articleService {
         message: "Article uploaded successfully.",
         data: Article,
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Create article error:", error);
+      if (error?.name === "ValidationError") {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
@@ -172,9 +185,18 @@ class articleService {
         finalSlug = await ArticleDao.generateUniqueSlug(data.title || Article.title, Article._id);
       }
       updatePayload.slug = finalSlug;
-      updatePayload.metaTitle = data.metaTitle || data.title || Article.metaTitle || Article.title;
-      updatePayload.metaDescription = data.metaDescription || data.description || Article.metaDescription || Article.description;
-      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.metaTitle = truncateText(
+        data.metaTitle || data.title || Article.metaTitle || Article.title,
+        60,
+      );
+      updatePayload.metaDescription = truncateText(
+        data.metaDescription ||
+          data.description ||
+          Article.metaDescription ||
+          Article.description,
+        160,
+      );
+      updatePayload.metaKeywords = normalizeMetaKeywords(data.metaKeywords);
       updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : Article.canonicalUrl;
       updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
 

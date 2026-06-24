@@ -3,8 +3,10 @@ import AuthDao from "../../dao/AuthDao";
 import StoriesDao from "../../dao/StoriesDao";
 import { Status } from "../../../lib/enums";
 import {
+  normalizeMetaKeywords,
   toPublicItemPayload,
   toPublicListPayload,
+  truncateText,
 } from "../../utils/common";
 class StoriesService {
   async createStories(req: Request, res: Response) {
@@ -35,9 +37,12 @@ class StoriesService {
         image: image,
         author: account.name,
         slug: data.slug,
-        metaTitle: data.metaTitle || data.title,
-        metaDescription: data.metaDescription || data.description,
-        metaKeywords: data.metaKeywords || [],
+        metaTitle: truncateText(data.metaTitle || data.title, 60),
+        metaDescription: truncateText(
+          data.metaDescription || data.description,
+          160,
+        ),
+        metaKeywords: normalizeMetaKeywords(data.metaKeywords),
         canonicalUrl: data.canonicalUrl,
         noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
@@ -46,7 +51,15 @@ class StoriesService {
         message: "Stories uploaded successfully.",
         data: Stories,
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Create stories error:", error);
+      if (error?.name === "ValidationError") {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
@@ -171,9 +184,18 @@ class StoriesService {
         finalSlug = await StoriesDao.generateUniqueSlug(data.title || Stories.title, Stories._id);
       }
       updatePayload.slug = finalSlug;
-      updatePayload.metaTitle = data.metaTitle || data.title || Stories.metaTitle || Stories.title;
-      updatePayload.metaDescription = data.metaDescription || data.description || Stories.metaDescription || Stories.description;
-      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.metaTitle = truncateText(
+        data.metaTitle || data.title || Stories.metaTitle || Stories.title,
+        60,
+      );
+      updatePayload.metaDescription = truncateText(
+        data.metaDescription ||
+          data.description ||
+          Stories.metaDescription ||
+          Stories.description,
+        160,
+      );
+      updatePayload.metaKeywords = normalizeMetaKeywords(data.metaKeywords);
       updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : Stories.canonicalUrl;
       updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
 

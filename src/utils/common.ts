@@ -44,3 +44,20 @@ export const toPublicItemPayload = <T extends PublicContentItem>(
     image: optimizeCloudinaryImageUrl(item.image),
   };
 };
+
+export const truncateText = (value: unknown, maxLength: number) => {
+  if (typeof value !== "string") return value;
+
+  const trimmed = value.trim();
+  return trimmed.length > maxLength ? trimmed.slice(0, maxLength) : trimmed;
+};
+
+export const normalizeMetaKeywords = (value: unknown) => {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string") return [];
+
+  return value
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+};

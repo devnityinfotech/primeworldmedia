@@ -2,22 +2,12 @@ import { Request, Response } from "express";
 import AuthDao from "../../dao/AuthDao";
 import NewsDao from "../../dao/NewsDao";
 import { Status } from "../../../lib/enums";
-import { toPublicItemPayload, toPublicListPayload } from "../../utils/common";
-
-const truncateText = (value: unknown, maxLength: number) => {
-  if (typeof value !== "string") return value;
-  const trimmed = value.trim();
-  return trimmed.length > maxLength ? trimmed.slice(0, maxLength) : trimmed;
-};
-
-const normalizeMetaKeywords = (value: unknown) => {
-  if (Array.isArray(value)) return value;
-  if (typeof value !== "string") return [];
-  return value
-    .split(",")
-    .map((keyword) => keyword.trim())
-    .filter(Boolean);
-};
+import {
+  normalizeMetaKeywords,
+  toPublicItemPayload,
+  toPublicListPayload,
+  truncateText,
+} from "../../utils/common";
 
 class newsService {
   async createNews(req: Request, res: Response) {

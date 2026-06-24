@@ -4,6 +4,21 @@ import NewsDao from "../../dao/NewsDao";
 import { Status } from "../../../lib/enums";
 import { toPublicItemPayload, toPublicListPayload } from "../../utils/common";
 
+const truncateText = (value: unknown, maxLength: number) => {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return trimmed.length > maxLength ? trimmed.slice(0, maxLength) : trimmed;
+};
+
+const normalizeMetaKeywords = (value: unknown) => {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string") return [];
+  return value
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+};
+
 class newsService {
   async createNews(req: Request, res: Response) {
     try {
@@ -33,9 +48,12 @@ class newsService {
         image: image,
         author: account.name,
         slug: data.slug,
-        metaTitle: data.metaTitle || data.title,
-        metaDescription: data.metaDescription || data.description,
-        metaKeywords: data.metaKeywords || [],
+        metaTitle: truncateText(data.metaTitle || data.title, 60),
+        metaDescription: truncateText(
+          data.metaDescription || data.description,
+          160,
+        ),
+        metaKeywords: normalizeMetaKeywords(data.metaKeywords),
         canonicalUrl: data.canonicalUrl,
         noIndex: data.noIndex !== undefined ? data.noIndex : false,
       });
@@ -44,7 +62,15 @@ class newsService {
         message: "News uploaded successfully.",
         data: News,
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Create news error:", error);
+      if (error?.name === "ValidationError") {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
       return res.status(500).json({
         success: false,
         message: "Internal Server Error",
@@ -173,9 +199,18 @@ class newsService {
         finalSlug = await NewsDao.generateUniqueSlug(data.title || news.title, news._id);
       }
       updatePayload.slug = finalSlug;
-      updatePayload.metaTitle = data.metaTitle || data.title || news.metaTitle || news.title;
-      updatePayload.metaDescription = data.metaDescription || data.description || news.metaDescription || news.description;
-      updatePayload.metaKeywords = data.metaKeywords || [];
+      updatePayload.metaTitle = truncateText(
+        data.metaTitle || data.title || news.metaTitle || news.title,
+        60,
+      );
+      updatePayload.metaDescription = truncateText(
+        data.metaDescription ||
+          data.description ||
+          news.metaDescription ||
+          news.description,
+        160,
+      );
+      updatePayload.metaKeywords = normalizeMetaKeywords(data.metaKeywords);
       updatePayload.canonicalUrl = data.canonicalUrl !== undefined ? data.canonicalUrl : news.canonicalUrl;
       updatePayload.noIndex = data.noIndex !== undefined ? data.noIndex : false;
 

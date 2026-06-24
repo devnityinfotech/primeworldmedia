@@ -96,7 +96,7 @@ class CompanyService {
 
   async getCompanyById(req: Request, res: Response) {
     try {
-      const companyId = req.params.id;
+      const companyId = String(req.params.id);
       const company =
         (await CompanyDao.getCompanyById(companyId)) ||
         (await CompanyDao.getCompanyBySlug(companyId));
@@ -152,7 +152,7 @@ class CompanyService {
 
   async updateCompany(req: Request, res: Response) {
     try {
-      const companyId = req.params.id;
+      const companyId = String(req.params.id);
       const data = parseBodyData(req);
       const logo = getCompanyLogo(req);
       const company = await CompanyDao.getCompanyById(companyId);
@@ -207,7 +207,7 @@ class CompanyService {
 
   async deleteCompany(req: Request, res: Response) {
     try {
-      const companyId = req.params.id;
+      const companyId = String(req.params.id);
       const company = await CompanyDao.getCompanyById(companyId);
 
       if (!company) {

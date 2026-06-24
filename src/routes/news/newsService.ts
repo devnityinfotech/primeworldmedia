@@ -75,7 +75,7 @@ class newsService {
 
   async getMagazineById(req: Request, res: Response) {
     try {
-      const newsId = req.params.id;
+      const newsId = String(req.params.id);
      const news = await NewsDao.getNewsByIdAndIncrementViews(newsId);
       if (!news) {
         return res.status(404).json({
@@ -141,7 +141,7 @@ class newsService {
   async updateNews(req: Request, res: Response) {
     try {
       //const userId = req.user;
-      const newsId = req.params.id;
+      const newsId = String(req.params.id);
       const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
@@ -201,8 +201,8 @@ class newsService {
 
   async deleteNews(req: Request, res: Response) {
     try {
-      const id = req.user;
-      const newsId = req.params.id;
+      const id = String(req.user);
+      const newsId = String(req.params.id);
 
       const user = await AuthDao.findUserById(id);
       const news = await NewsDao.getNewsById(newsId);

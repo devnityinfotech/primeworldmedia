@@ -81,7 +81,7 @@ class articleService {
     try {
      
       
-      const ArticleId = req.params.id;
+      const ArticleId = String(req.params.id);
       const Article = await ArticleDao.getArticleByIdAndIncrementViews(ArticleId);
       if (!Article) {
         return res.status(404).json({
@@ -140,8 +140,8 @@ class articleService {
 
   async updateArticle(req: Request, res: Response) {
     try {
-      const userId = req.user;
-      const ArticleId = req.params.id;
+      const userId = String(req.user);
+      const ArticleId = String(req.params.id);
       const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
@@ -200,8 +200,8 @@ class articleService {
 
   async deleteArticle(req: Request, res: Response) {
     try {
-      const id = req.user;
-      const ArticleId = req.params.id;
+      const id = String(req.user);
+      const ArticleId = String(req.params.id);
 
       const user = await AuthDao.findUserById(id);
       const Article = await ArticleDao.getArticleById(ArticleId);

@@ -1,6 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import type { UploadApiOptions, UploadApiResponse } from "cloudinary";
-import type { Request } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 import multer from "multer";
 import type { StorageEngine } from "multer";
 import dotenv from "dotenv";
@@ -24,7 +24,6 @@ class CloudinaryStorage implements StorageEngine {
     const cleanName = file.originalname.replace(/\.[^/.]+$/, "");
     const uploadOptions: UploadApiOptions = isPDF
       ? {
-          upload_preset: "ml_default",
           folder: "magazines/pdfs",
           resource_type: "raw",
           public_id: cleanName,
@@ -32,7 +31,6 @@ class CloudinaryStorage implements StorageEngine {
           format: "pdf",
         }
       : {
-          upload_preset: "ml_default",
           folder: "magazines/images",
           resource_type: "image",
         };
@@ -67,7 +65,33 @@ class CloudinaryStorage implements StorageEngine {
 
 const storage = new CloudinaryStorage();
 
-export const uploadMagazineFiles = multer({
+const formatUploadError = (err: any) => {
+  if (err instanceof multer.MulterError) {
+    return err.message;
+  }
+
+  return err?.message || "File upload failed";
+};
+
+const handleUpload =
+  (handler: RequestHandler): RequestHandler =>
+  (req: Request, res: Response, next: NextFunction) => {
+    handler(req, res, (err?: any) => {
+      if (!err) {
+        next();
+        return;
+      }
+
+      console.error("Multer/Cloudinary Error:", err);
+      res.status(400).json({
+        success: false,
+        message: "File upload failed",
+        error: formatUploadError(err),
+      });
+    });
+  };
+
+const magazineFilesUpload = multer({
   storage: storage,
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
 }).fields([
@@ -75,12 +99,16 @@ export const uploadMagazineFiles = multer({
   //{ name: "pdf", maxCount: 1 },
 ]);
 
-export const uploadNewsImage = multer({
+const newsImageUpload = multer({
   storage: storage,
   limits: { fileSize: 50 * 1024 * 1024, fieldSize: 10 * 1024 * 1024 },
 }).fields([{ name: "image", maxCount: 1 }]);
 
-export const uploadCompanyLogo = multer({
+const companyLogoUpload = multer({
   storage: storage,
   limits: { fileSize: 50 * 1024 * 1024, fieldSize: 10 * 1024 * 1024 },
 }).fields([{ name: "logo", maxCount: 1 }]);
+
+export const uploadMagazineFiles = handleUpload(magazineFilesUpload);
+export const uploadNewsImage = handleUpload(newsImageUpload);
+export const uploadCompanyLogo = handleUpload(companyLogoUpload);

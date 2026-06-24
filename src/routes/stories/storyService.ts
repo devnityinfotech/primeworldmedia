@@ -78,7 +78,7 @@ class StoriesService {
 
   async getMagazineById(req: Request, res: Response) {
     try {
-      const StoriesId = req.params.id;
+      const StoriesId = String(req.params.id);
       const Stories = await StoriesDao.getStoriesByIdAndIncrementViews(StoriesId);
       if (!Stories) {
 
@@ -139,8 +139,8 @@ class StoriesService {
 
   async updateStories(req: Request, res: Response) {
     try {
-      const userId = req.user;
-      const StoriesId = req.params.id;
+      const userId = String(req.user);
+      const StoriesId = String(req.params.id);
       const data = req.body.data ? JSON.parse(req.body.data) : {};
       const files = req.files as {
         image?: Express.Multer.File[];
@@ -199,8 +199,8 @@ class StoriesService {
 
   async deleteStories(req: Request, res: Response) {
     try {
-      const id = req.user;
-      const StoriesId = req.params.id;
+      const id = String(req.user);
+      const StoriesId = String(req.params.id);
 
       const user = await AuthDao.findUserById(id);
       const Stories = await StoriesDao.getStoriesById(StoriesId);

@@ -87,7 +87,7 @@ class GeneralService {
 
   async deleteBanner(req: Request, res: Response) {
     try {
-      const id = req.params.id;
+      const id = String(req.params.id);
       const banner = await generalDao.getHomePageBannerById(id);
       if (!banner)
         return res

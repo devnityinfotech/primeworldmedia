@@ -170,7 +170,7 @@ class MagazineService {
   }
   async getYourMagazine(req: Request, res: Response) {
     try {
-      const id = req.user;
+      const id = String(req.user);
       if (!id)
         return res.status(401).json({
           success: false,
@@ -200,7 +200,7 @@ class MagazineService {
 
   async getMagazineById(req: Request, res: Response) {
     try {
-      const magazineid = req.params.id;
+      const magazineid = String(req.params.id);
 
       if (!magazineid)
         return res.status(401).json({
@@ -224,7 +224,7 @@ class MagazineService {
 
   async MyMagazine(req: Request, res: Response) {
     try {
-      const id = req.params.id;
+      const id = String(req.params.id);
 
       const magazine = await MagazinesDao.getMyMagazineById(id);
 
@@ -255,8 +255,8 @@ class MagazineService {
 
   async deleteMagazine(req: Request, res: Response) {
     try {
-      const magazineid = req.params.id;
-      const id = req.user;
+      const magazineid = String(req.params.id);
+      const id = String(req.user);
 
       const user = await AuthDao.findUserById(id);
 
@@ -305,7 +305,7 @@ class MagazineService {
 
   async findMagazineById(req: Request, res: Response) {
     try {
-      const id = req.params.id;
+      const id = String(req.params.id);
       const magazines = await MagazinesDao.getMagazineByIdAndIncrementViews(id);
 
       if (!magazines)
@@ -328,8 +328,8 @@ class MagazineService {
 
   async updateMagazine(req: Request, res: Response) {
     try {
-      const magazineId = req.params.id;
-      const userId = req.user;
+      const magazineId = String(req.params.id);
+      const userId = String(req.user);
 
       if (!req.body.data) {
         return res

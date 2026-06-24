@@ -18,7 +18,7 @@ class MagazinesDao {
       })
       .lean();
   }
-  async getMagazineByUser(_id: TypesObjectId) {
+  async getMagazineByUser(_id: TypesObjectId | string) {
     return Magazines.find({
       uploadedBy: _id,
       ...this.activeMagazineFilter,

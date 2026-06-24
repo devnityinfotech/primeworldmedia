@@ -68,7 +68,7 @@ class BoardMemberService {
 
   async getBoardMemberById(req: Request, res: Response) {
     try {
-      const boardMemberId = req.params.id;
+      const boardMemberId = String(req.params.id);
       const boardMember = await BoardMemberDao.getBoardMemberById(boardMemberId);
 
       if (!boardMember) {
@@ -94,7 +94,7 @@ class BoardMemberService {
 
   async getBoardMemberBySlug(req: Request, res: Response) {
     try {
-      const slug = req.params.slug;
+      const slug = String(req.params.slug);
       const boardMember = await BoardMemberDao.getBoardMemberBySlug(slug);
 
       if (!boardMember) {
@@ -120,7 +120,7 @@ class BoardMemberService {
 
   async updateBoardMember(req: Request, res: Response) {
     try {
-      const boardMemberId = req.params.id;
+      const boardMemberId = String(req.params.id);
       const data = req.body.data ? JSON.parse(req.body.data) : req.body;
       const files = req.files as {
         image?: Express.Multer.File[];
@@ -184,7 +184,7 @@ class BoardMemberService {
 
   async deleteBoardMember(req: Request, res: Response) {
     try {
-      const boardMemberId = req.params.id;
+      const boardMemberId = String(req.params.id);
 
       const boardMember = await BoardMemberDao.getBoardMemberById(boardMemberId);
       if (!boardMember)

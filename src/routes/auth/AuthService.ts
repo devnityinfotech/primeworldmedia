@@ -154,58 +154,58 @@ class AuthService {
     }
   }
 
-  async verifyUser(req: Request, res: Response) {
-    try {
-      const { token } = req.params;
-      const { password, conformPassword } = req.body;
+  // async verifyUser(req: Request, res: Response) {
+  //   try {
+  //     const { token } = req.params;
+  //     const { password, conformPassword } = req.body;
 
-      if (!token)
-        return res.status(400).json({
-          success: false,
-          message: "Missing token parameter in the request URL.",
-        });
+  //     if (!token)
+  //       return res.status(400).json({
+  //         success: false,
+  //         message: "Missing token parameter in the request URL.",
+  //       });
 
-      if (password !== conformPassword)
-        return res.status(400).json({
-          success: false,
-          message: "Passwords do not match.",
-        });
+  //     if (password !== conformPassword)
+  //       return res.status(400).json({
+  //         success: false,
+  //         message: "Passwords do not match.",
+  //       });
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
+  //     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
 
-      if (!decoded)
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized. Invalid or expired authentication token.",
-          errorCode: "AUTH_INVALID_TOKEN",
-        });
+  //     if (!decoded)
+  //       return res.status(401).json({
+  //         success: false,
+  //         message: "Unauthorized. Invalid or expired authentication token.",
+  //         errorCode: "AUTH_INVALID_TOKEN",
+  //       });
 
-      const hashedPassword = await bcrypt.hash(conformPassword, 8);
+  //     const hashedPassword = await bcrypt.hash(conformPassword, 8);
 
-      const updatePassword = await AuthDao.updateUserByemail(decoded.email, {
-        password: hashedPassword,
-      });
+  //     const updatePassword = await AuthDao.updateUserByemail(decoded.email, {
+  //       password: hashedPassword,
+  //     });
 
-      if (!updatePassword)
-        return res.status(500).json({
-          success: false,
-          message:
-            "A server error occurred while attempting to update the password. Please try again.",
-          errorCode: "DB_UPDATE_FAILED",
-        });
+  //     if (!updatePassword)
+  //       return res.status(500).json({
+  //         success: false,
+  //         message:
+  //           "A server error occurred while attempting to update the password. Please try again.",
+  //         errorCode: "DB_UPDATE_FAILED",
+  //       });
 
-      return res.status(200).json({
-        success: true,
-        message: "Password has been successfully updated.",
-      });
-    } catch (err) {
-      return res.status(500).json({
-        success: false,
-        message: "An unexpected server error occurred. Please try again later.",
-        errorCode: "UNHANDLED_EXCEPTION",
-      });
-    }
-  }
+  //     return res.status(200).json({
+  //       success: true,
+  //       message: "Password has been successfully updated.",
+  //     });
+  //   } catch (err) {
+  //     return res.status(500).json({
+  //       success: false,
+  //       message: "An unexpected server error occurred. Please try again later.",
+  //       errorCode: "UNHANDLED_EXCEPTION",
+  //     });
+  //   }
+  // }
 
   async changePassword(req: Request, res: Response) {
     try {

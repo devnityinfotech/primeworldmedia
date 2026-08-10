@@ -14,7 +14,7 @@ class ArticleDao {
   async getArticle() {
     return Article.find(this.activeArticlesFilter)
       .sort({ createdAt: -1 })
-      .select("title image category date slug metaTitle")
+      .select("title image category date slug metaTitle noIndex createdAt updatedAt")
       .lean();
   }
 

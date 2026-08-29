@@ -28,14 +28,18 @@ class MagazinesDao {
   }
 
   async getMagazineById(id: TypesObjectId | string) {
+    const isId = /^[a-f\d]{24}$/i.test(String(id));
+    const query: any = isId ? { _id: id } : { slug: String(id) };
     return Magazines.findOne({
-      _id: id,
+      ...query,
       ...this.activeMagazineFilter,
     }).lean();
   }
   async updateMagazineById(id: TypesObjectId | string, data: Object) {
+    const isId = /^[a-f\d]{24}$/i.test(String(id));
+    const query: any = isId ? { _id: id } : { slug: String(id) };
     return Magazines.findOneAndUpdate(
-      { _id: id },
+      query,
       {
         $set: data,
       },
@@ -44,8 +48,10 @@ class MagazinesDao {
   }
 
   async getMyMagazineById(id: TypesObjectId | string) {
+    const isId = /^[a-f\d]{24}$/i.test(String(id));
+    const query: any = isId ? { _id: id } : { slug: String(id) };
     return Magazines.findOne({
-      _id: id,
+      ...query,
       ...this.activeMagazineFilter,
     }).lean();
   }
@@ -60,9 +66,11 @@ class MagazinesDao {
   }
 
   async getMagazineByIdAndIncrementViews(id: TypesObjectId | string) {
+    const isId = /^[a-f\d]{24}$/i.test(String(id));
+    const query: any = isId ? { _id: id } : { slug: String(id) };
     return Magazines.findOneAndUpdate(
       {
-        _id: id,
+        ...query,
         ...this.activeMagazineFilter,
       },
       { $inc: { views: 1 } },

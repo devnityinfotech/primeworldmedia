@@ -5,3 +5,4 @@ export * from "./NewsModel";
 export * from "./StoriesModel"
 export * from "./BoardMembersModel"
 export * from "./CompanyModel";
+export * from "./FundingNewsModel";

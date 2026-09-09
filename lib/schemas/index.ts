@@ -11,3 +11,4 @@ export * from "./Article.Schema";
 export * from "./Stroies.schema";
 export * from "./BoardMembers.Schema";
 export * from "./Company.Schema";
+export * from "./FundingNews.Schema";

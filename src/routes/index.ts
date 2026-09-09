@@ -7,6 +7,7 @@ import { generalRoute } from "./general/generalRoute";
 import { StoriesRoutes } from "./stories/storyRoutes";
 import { BoardMemberRoutes } from "./advisory-board-members/BoardMembersRoute";
 import { CompanyRoutes } from "./companies/companyRoutes";
+import { fundingNewsRoutes } from "./funding-news/fundingNewsRoute";
 
 const routers = Router();
 
@@ -18,6 +19,7 @@ routers.use("/general", generalRoute);
 routers.use("/stories", StoriesRoutes);
 routers.use("/advisory-board-members", BoardMemberRoutes);
 routers.use("/companies", CompanyRoutes);
+routers.use("/funding-news", fundingNewsRoutes);
 
 routers.get("/health-check", (req: Request, res: Response) => {
   return res.status(200).json({ success: true, message: "router health: OK" });

@@ -123,7 +123,8 @@ class FundingNewsService {
       const user = req.user;
       const data = await FundingNewsDao.getYourFundingNews(user);
       if (!data) {
-        return res
+        return res 
+
           .status(404)
           .json({ success: false, message: "No Funding News Found" });
       }

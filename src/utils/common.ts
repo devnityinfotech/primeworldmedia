@@ -32,16 +32,36 @@ export const toPublicListPayload = <T extends PublicContentItem>(items: T[]) =>
         : item.description,
   }));
 
-export const toPublicItemPayload = <T extends PublicContentItem>(
+export const toPublicItemPayload = <
+  T extends PublicContentItem & { linkedArticles?: unknown[] | null },
+>(
   item: T | null | undefined,
 ) => {
   if (!item) {
     return item;
   }
 
+  const normalizedLinkedArticles = Array.isArray(item.linkedArticles)
+    ? item.linkedArticles
+        .filter(Boolean)
+        .map((linked) =>
+          linked && typeof linked === "object" && "image" in linked
+            ? {
+                ...linked,
+                image: optimizeCloudinaryImageUrl(
+                  (linked as PublicContentItem).image,
+                ),
+              }
+            : linked,
+        )
+    : item.linkedArticles;
+
   return {
     ...item,
     image: optimizeCloudinaryImageUrl(item.image),
+    ...(item.linkedArticles !== undefined
+      ? { linkedArticles: normalizedLinkedArticles }
+      : {}),
   };
 };
 

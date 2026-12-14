@@ -9,7 +9,9 @@ const uploadMagazine = Joi.object({
   author: Joi.string().trim().min(2).max(100),
   authorAvatar: Joi.string().uri(),
   image: Joi.string(),
+  pdf: Joi.string().allow(""),
   pdfUrl: Joi.string(),
+  linkedArticles: Joi.array().items(Joi.string()),
 }).min(1);
 
 export { uploadMagazine };

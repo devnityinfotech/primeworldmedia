@@ -9,6 +9,44 @@ import {
   toPublicListPayload,
 } from "../../utils/common";
 
+const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+
+function normalizeLinkedArticleIds(value: unknown): string[] {
+  let rawItems: unknown[] = [];
+
+  if (Array.isArray(value)) {
+    rawItems = value;
+  } else if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        rawItems = parsed;
+      }
+    } catch {
+      rawItems = value.split(",").map((item) => item.trim());
+    }
+  }
+
+  const seen = new Set<string>();
+  const normalized: string[] = [];
+
+  for (const item of rawItems) {
+    const id =
+      typeof item === "string"
+        ? item.trim()
+        : item && typeof item === "object" && "_id" in item
+          ? String((item as { _id?: unknown })._id || "").trim()
+          : "";
+    if (!OBJECT_ID_REGEX.test(id) || seen.has(id)) {
+      continue;
+    }
+    seen.add(id);
+    normalized.push(id);
+  }
+
+  return normalized;
+}
+
 class MagazineService {
   // async createMagazine(req: Request, res: Response) {
   //   try {
@@ -116,9 +154,11 @@ class MagazineService {
 
       const userId = req.user;
       const user = await AuthDao.findUserById(userId);
+      const linkedArticles = normalizeLinkedArticleIds(data?.linkedArticles);
 
       const uploadMagazine = await MagazinesDao.createMagazine({
         ...data,
+        linkedArticles,
         author: user?.name,
         uploadedBy: userId,
         image,
@@ -363,8 +403,14 @@ class MagazineService {
       if (data.description) updatePayload.description = data.description;
       if (data.category) updatePayload.category = data.category;
       if (data.content) updatePayload.content = data.content;
+      if (data.date) updatePayload.date = data.date;
       if (image) updatePayload.image = image;
       if (data.pdf) updatePayload.pdf = data.pdf;
+      if (data.linkedArticles !== undefined) {
+        updatePayload.linkedArticles = normalizeLinkedArticleIds(
+          data.linkedArticles,
+        );
+      }
 
       const updatedMagazine = await MagazinesDao.updateMagazineById(
         magazineId,

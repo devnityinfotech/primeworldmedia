@@ -71,6 +71,15 @@ const MagazineSchema = new Schema<IMagazinesDoc>(
     pdf: {
       type: String,
     },
+    linkedArticles: {
+      type: [
+        {
+          type: Schema.Types.ObjectId,
+          ref: "Article",
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

@@ -17,6 +17,7 @@ export interface IMagazines {
   comments?: number;
   authorAvatar?: string;
   pdf?: string;
+  linkedArticles?: TypesObjectId[];
 }
 
 export interface IMagazinesDoc extends IMagazines, Document {

@@ -1,11 +1,17 @@
 import { Status } from "../../lib/enums";
-import { Magazines } from "../../lib/models";
+import { Article, Magazines } from "../../lib/models";
 import { TypesObjectId } from "../../lib/schemas";
 
 class MagazinesDao {
   private readonly activeMagazineFilter = { status: { $ne: Status.ARCHIVED } };
   private readonly publicListProjection =
     "-content -uploadedBy -status -updatedAt -__v";
+  private readonly linkedArticlesPopulate = {
+    path: "linkedArticles",
+    model: Article,
+    match: { status: Status.ACTIVE },
+    select: "title description image category date author slug createdAt metaTitle",
+  };
 
   async createMagazine(data: Object) {
     return Magazines.create(data);
@@ -33,7 +39,9 @@ class MagazinesDao {
     return Magazines.findOne({
       ...query,
       ...this.activeMagazineFilter,
-    }).lean();
+    })
+      .populate(this.linkedArticlesPopulate)
+      .lean();
   }
   async updateMagazineById(id: TypesObjectId | string, data: Object) {
     const isId = /^[a-f\d]{24}$/i.test(String(id));
@@ -44,7 +52,7 @@ class MagazinesDao {
         $set: data,
       },
       { returnDocument: 'after' }
-    );
+    ).populate(this.linkedArticlesPopulate);
   }
 
   async getMyMagazineById(id: TypesObjectId | string) {
@@ -53,7 +61,9 @@ class MagazinesDao {
     return Magazines.findOne({
       ...query,
       ...this.activeMagazineFilter,
-    }).lean();
+    })
+      .populate(this.linkedArticlesPopulate)
+      .lean();
   }
 
   async getPublicMagazineSummaries() {
@@ -75,7 +85,9 @@ class MagazinesDao {
       },
       { $inc: { views: 1 } },
       { returnDocument: 'after', timestamps: false },
-    ).lean();
+    )
+      .populate(this.linkedArticlesPopulate)
+      .lean();
   }
 }
 export default new MagazinesDao();

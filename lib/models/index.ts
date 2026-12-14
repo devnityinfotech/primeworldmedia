@@ -1,4 +1,5 @@
 export * from "./AccountModel";
+export * from "./ArticleModel";
 export * from "./MagazinesModel";
 export * from "./UserModel";
 export * from "./NewsModel";
